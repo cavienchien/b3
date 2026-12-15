@@ -12,9 +12,9 @@ import {
 } from "./data/mockSocialData";
 
 const STORAGE_KEYS = {
-  POSTS: "letters_social_posts_v2",
-  PROFILE: "letters_social_profile_v2",
-  CHATS: "letters_social_chats_v2",
+  POSTS: "letters_social_posts_v3",
+  PROFILE: "letters_social_profile_v3",
+  CHATS: "letters_social_chats_v3",
 };
 
 // Đọc dữ liệu từ localStorage, nếu chưa có thì dùng dữ liệu mẫu
