@@ -1,10 +1,10 @@
 :root {
   color-scheme: light;
   --bg-page: transparent;
-  --bg-card: rgba(255, 255, 255, 0.86);
+  --bg-card: rgba(255, 255, 255, 0.88);
   --bg-card-solid: #ffffff;
-  --bg-card-soft: rgba(241, 245, 249, 0.85);
-  --border-color: rgba(255, 255, 255, 0.65);
+  --bg-card-soft: rgba(241, 245, 249, 0.9);
+  --border-color: rgba(226, 232, 240, 0.9);
   --text-main: #0f172a;
   --text-muted: #475569;
   --primary: #2563eb;
@@ -33,13 +33,19 @@ body {
   line-height: 1.5;
 }
 
-/* Lớp nền cố định phía dưới — hiển thị mượt trên Laptop, iPad, Điện thoại và Điện thoại gập */
+#root {
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+}
+
+/* Lớp nền cố định nằm tuyệt đối ở đáy (z-index: -1), không bao giờ che phần tương tác */
 .page-bg-fixed {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100lvh;
-  z-index: 0;
+  z-index: -1;
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
@@ -47,22 +53,16 @@ body {
   transform: translateZ(0);
 }
 
-/* Phủ nhẹ để nội dung phía trên luôn nổi bật và dịu mắt */
+/* Phủ nhẹ để nội dung phía trên luôn sáng rõ và dịu mắt */
 .page-bg-fixed::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(255, 255, 255, 0.16) 0%,
-    rgba(241, 245, 249, 0.24) 100%
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(241, 245, 249, 0.22) 100%
   );
-}
-
-#root {
-  position: relative;
-  z-index: 1;
-  min-height: 100dvh;
 }
 
 /* Tự động bo góc cho tất cả hình ảnh trong ứng dụng */
