@@ -192,6 +192,7 @@ export const INITIAL_PROFILE = {
   avatarEmoji: "🌙",
   avatarImage: avatarChauImg,
   avatarBg: "linear-gradient(135deg, #ff4fa3, #7c3aed)",
+  wallTheme: "pink",
   statusBubble: "hello i'm here",
   bios: ["đi ngủ", "cần đi ngủ", "rất thiếu ngủ"],
   interests: [
@@ -235,6 +236,7 @@ export const INITIAL_PROFILE = {
       borderType: "neon",
       bg: "linear-gradient(135deg, #1e1b4b, #4f46e5)",
       emoji: "🧋",
+      sticker: "✨",
       image: wall1Img,
     },
     {
@@ -245,6 +247,7 @@ export const INITIAL_PROFILE = {
       borderType: "white",
       bg: "linear-gradient(135deg, #312e81, #9333ea)",
       emoji: "🛌",
+      sticker: "🦋",
       image: wall2Img,
     },
     {
@@ -255,6 +258,7 @@ export const INITIAL_PROFILE = {
       borderType: "white",
       bg: "linear-gradient(135deg, #0f172a, #0ea5e9)",
       emoji: "🎧",
+      sticker: "🎀",
       image: wall3Img,
     },
     {
@@ -265,6 +269,7 @@ export const INITIAL_PROFILE = {
       borderType: "neon",
       bg: "linear-gradient(135deg, #4c1d95, #ec4899)",
       emoji: "💻",
+      sticker: "💖",
       image: wall4Img,
     },
   ],

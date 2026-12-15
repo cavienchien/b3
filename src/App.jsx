@@ -11,6 +11,14 @@ import {
   INITIAL_PROFILE,
 } from "./data/mockSocialData";
 
+const REACTION_EMOJI_MAP = {
+  like: "👍",
+  love: "❤️",
+  haha: "😆",
+  wow: "😮",
+  sad: "😢",
+};
+
 const STORAGE_KEYS = {
   POSTS: "letters_social_posts_v4",
   PROFILE: "letters_social_profile_v4",
@@ -129,35 +137,72 @@ function App() {
       time: getCurrentTime(),
       content: content || (imageBase64 ? "" : "Chia sẻ một khoảnh khắc mới ✨"),
       likes: 0,
-      liked: false,
+      myReaction: "",
+      reactionSummary: ["❤️"],
+      saved: false,
       image: imageBase64,
       comments: [],
     };
     setPosts((prev) => [newPost, ...prev]);
   }
 
-  // Bấm nút tim (bật/tắt lượt thích)
-  function handleToggleLike(postId) {
+  // Thả cảm xúc kiểu Facebook (chọn 1 trong 5 cảm xúc; bấm lại cùng cảm xúc thì gỡ bỏ)
+  function handleReactPost(postId, reactionId) {
     setPosts((prev) =>
       prev.map((post) => {
         if (post.id !== postId) return post;
-        const nextLiked = !post.liked;
+        const prevReaction = post.myReaction || (post.liked ? "love" : "");
+        const isRemoving = prevReaction === reactionId;
+        const nextReaction = isRemoving ? "" : reactionId;
+
+        let nextLikes = post.likes;
+        if (!prevReaction && nextReaction) nextLikes += 1;
+        if (prevReaction && !nextReaction) nextLikes = Math.max(0, nextLikes - 1);
+
+        const baseSummary = post.reactionSummary || ["👍", "❤️"];
+        const nextEmoji = REACTION_EMOJI_MAP[nextReaction];
+        const nextSummary = nextEmoji
+          ? [nextEmoji, ...baseSummary.filter((e) => e !== nextEmoji)].slice(0, 3)
+          : baseSummary;
+
         return {
           ...post,
-          liked: nextLiked,
-          likes: nextLiked ? post.likes + 1 : post.likes - 1,
+          liked: Boolean(nextReaction),
+          myReaction: nextReaction,
+          likes: nextLikes,
+          reactionSummary: nextSummary,
         };
       })
     );
   }
 
-  // Nhấp đúp vào ảnh (nếu chưa thích thì tăng lượt thích)
+  // Nhấp đúp vào ảnh (nếu chưa thả cảm xúc thì tự thả tim ❤️)
   function handleDoubleLike(postId) {
     setPosts((prev) =>
       prev.map((post) => {
-        if (post.id !== postId || post.liked) return post;
-        return { ...post, liked: true, likes: post.likes + 1 };
+        const hasReacted = Boolean(post.myReaction || post.liked);
+        if (post.id !== postId || hasReacted) return post;
+        const baseSummary = post.reactionSummary || ["👍", "❤️"];
+        return {
+          ...post,
+          liked: true,
+          myReaction: "love",
+          likes: post.likes + 1,
+          reactionSummary: ["❤️", ...baseSummary.filter((e) => e !== "❤️")].slice(
+            0,
+            3
+          ),
+        };
       })
+    );
+  }
+
+  // Bật / tắt lưu bài viết vào mục Bài đã lưu trong Trang cá nhân
+  function handleToggleSavePost(postId) {
+    setPosts((prev) =>
+      prev.map((post) =>
+        post.id === postId ? { ...post, saved: !post.saved } : post
+      )
     );
   }
 
@@ -327,7 +372,12 @@ function App() {
         }`}
       >
         {activeTab === "profile" ? (
-          <YopeProfileSpace profile={profile} onUpdateProfile={setProfile} />
+          <YopeProfileSpace
+            profile={profile}
+            savedPosts={posts.filter((p) => p.saved)}
+            onUpdateProfile={setProfile}
+            onToggleSavePost={handleToggleSavePost}
+          />
         ) : (
           <FeedInstagram
             posts={posts}
@@ -337,8 +387,9 @@ function App() {
             onToggleFeed={() => setShowFeed((prev) => !prev)}
             onSelectFriend={handleSelectFriend}
             onAddPost={handleAddPost}
-            onToggleLike={handleToggleLike}
+            onReactPost={handleReactPost}
             onDoubleLike={handleDoubleLike}
+            onToggleSavePost={handleToggleSavePost}
             onAddComment={handleAddComment}
             onAddReply={handleAddReply}
             onShareToChat={handleSharePostToChat}
