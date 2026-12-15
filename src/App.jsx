@@ -1,37 +1,265 @@
 import { useEffect, useState } from "react";
-import Header from "./components/Header";
-import NewsFeed from "./components/NewsFeed";
-import Footer from "./components/Footer";
-import { initialPosts } from "./data/posts";
+import "./App.css";
+import SidebarNav from "./components/SidebarNav";
+import FeedInstagram from "./components/FeedInstagram";
+import YopeProfileSpace from "./components/YopeProfileSpace";
+import DirectMessagePanel from "./components/DirectMessagePanel";
+import {
+  CLASS_FRIENDS,
+  INITIAL_CONVERSATIONS,
+  INITIAL_POSTS,
+  INITIAL_PROFILE,
+} from "./data/mockSocialData";
+
+const STORAGE_KEYS = {
+  POSTS: "letters_social_posts_v1",
+  PROFILE: "letters_social_profile_v1",
+  CHATS: "letters_social_chats_v1",
+};
+
+// Đọc dữ liệu từ localStorage, nếu chưa có thì dùng dữ liệu mẫu
+function loadFromStorage(key, fallbackValue) {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : fallbackValue;
+  } catch {
+    return fallbackValue;
+  }
+}
+
+// Lưu dữ liệu vào localStorage an toàn
+function saveToStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    alert("Bộ nhớ trình duyệt đã đầy (ảnh quá nặng). Hãy thử ảnh dung lượng nhỏ hơn nhé!");
+  }
+}
+
+// Lấy giờ hiện tại dạng HH:MM
+function getCurrentTime() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2, "0");
+  const m = String(now.getMinutes()).padStart(2, "0");
+  return `${h}:${m}`;
+}
 
 function App() {
-  const [posts, setPosts] = useState(initialPosts);
+  const [activeTab, setActiveTab] = useState("feed");
   const [showFeed, setShowFeed] = useState(true);
-  console.log("Render App");
+  const [activeFriendId, setActiveFriendId] = useState(CLASS_FRIENDS[0].id);
 
-  function handleLike(id) {
-    setPosts(prev =>
-      prev.map(post =>
-        post.id === id ? { ...post, likes: post.likes + 1 } : post
-      )
-    );
-  }
+  const [posts, setPosts] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.POSTS, INITIAL_POSTS)
+  );
+  const [profile, setProfile] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.PROFILE, INITIAL_PROFILE)
+  );
+  const [conversations, setConversations] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.CHATS, INITIAL_CONVERSATIONS)
+  );
 
+  // Đồng bộ tiêu đề tab trình duyệt khi tổng số bài viết thay đổi
   useEffect(() => {
     document.title = `Letters Social - ${posts.length} bài viết`;
   }, [posts.length]);
 
+  // Tự động lưu State vào localStorage
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.POSTS, posts);
+  }, [posts]);
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.PROFILE, profile);
+  }, [profile]);
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.CHATS, conversations);
+  }, [conversations]);
+
+  // Đăng bài viết mới lên đầu bảng tin
+  function handleAddPost(content, imageBase64) {
+    const newPost = {
+      id: Date.now(),
+      authorId: "",
+      author: profile.name,
+      avatarText: profile.avatarEmoji || profile.avatarText,
+      avatarBg: profile.avatarBg,
+      time: getCurrentTime(),
+      content: content || "Chia sẻ một khoảnh khắc mới ✨",
+      likes: 0,
+      liked: false,
+      image: imageBase64,
+      cardBg: "linear-gradient(135deg, #db2777, #7c3aed)",
+      cardEmoji: "💌",
+      cardLabel: content || "Khoảnh khắc mới",
+      comments: [],
+    };
+    setPosts((prev) => [newPost, ...prev]);
+  }
+
+  // Bấm nút tim (bật/tắt lượt thích)
+  function handleToggleLike(postId) {
+    setPosts((prev) =>
+      prev.map((post) => {
+        if (post.id !== postId) return post;
+        const nextLiked = !post.liked;
+        return {
+          ...post,
+          liked: nextLiked,
+          likes: nextLiked ? post.likes + 1 : post.likes - 1,
+        };
+      })
+    );
+  }
+
+  // Nhấp đúp vào ảnh (nếu chưa thích thì tăng lượt thích)
+  function handleDoubleLike(postId) {
+    setPosts((prev) =>
+      prev.map((post) => {
+        if (post.id !== postId || post.liked) return post;
+        return { ...post, liked: true, likes: post.likes + 1 };
+      })
+    );
+  }
+
+  // Thêm bình luận mới vào bài viết
+  function handleAddComment(postId, text) {
+    setPosts((prev) =>
+      prev.map((post) =>
+        post.id === postId
+          ? {
+              ...post,
+              comments: [
+                ...post.comments,
+                { id: Date.now(), author: profile.name, text },
+              ],
+            }
+          : post
+      )
+    );
+  }
+
+  // Chọn bạn bè để mở nhanh cuộc trò chuyện
+  function handleSelectFriend(friendId) {
+    setActiveFriendId(friendId);
+    if (window.innerWidth <= 980) {
+      setActiveTab("chat");
+    }
+  }
+
+  // Gửi tin nhắn văn bản
+  function handleSendMessage(friendId, text) {
+    const newMsg = {
+      id: `m-${Date.now()}`,
+      sender: "me",
+      text,
+      time: getCurrentTime(),
+      reaction: "",
+    };
+    setConversations((prev) => ({
+      ...prev,
+      [friendId]: [...(prev[friendId] || []), newMsg],
+    }));
+  }
+
+  // Chia sẻ bài viết từ Bảng tin vào cuộc trò chuyện đang mở
+  function handleSharePostToChat(post) {
+    const sharedMsg = {
+      id: `m-${Date.now()}`,
+      sender: "me",
+      text: "Mình vừa chia sẻ bài viết này nè!",
+      time: getCurrentTime(),
+      reaction: "",
+      sharedPost: {
+        author: post.author,
+        content: post.content,
+      },
+    };
+    setConversations((prev) => ({
+      ...prev,
+      [activeFriendId]: [...(prev[activeFriendId] || []), sharedMsg],
+    }));
+  }
+
+  // Thả cảm xúc nhanh vào tin nhắn (nhấp lại cùng cảm xúc sẽ gỡ bỏ)
+  function handleReactMessage(friendId, msgId, emoji) {
+    setConversations((prev) => ({
+      ...prev,
+      [friendId]: (prev[friendId] || []).map((msg) =>
+        msg.id === msgId
+          ? { ...msg, reaction: msg.reaction === emoji ? "" : emoji }
+          : msg
+      ),
+    }));
+  }
+
+  // Khôi phục dữ liệu mẫu ban đầu
+  function handleResetData() {
+    if (!window.confirm("Bạn có muốn khôi phục lại dữ liệu mẫu ban đầu không?")) {
+      return;
+    }
+    localStorage.removeItem(STORAGE_KEYS.POSTS);
+    localStorage.removeItem(STORAGE_KEYS.PROFILE);
+    localStorage.removeItem(STORAGE_KEYS.CHATS);
+    setPosts(INITIAL_POSTS);
+    setProfile(INITIAL_PROFILE);
+    setConversations(INITIAL_CONVERSATIONS);
+    setActiveTab("feed");
+  }
+
   return (
-    <>
-      <Header />
-      <main className="page">
-        <button onClick={() => setShowFeed(prev => !prev)}>
-          {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
-        </button>
-        {showFeed && <NewsFeed posts={posts} onLike={handleLike} />}
+    <div className="app-layout">
+      {/* Cột 1: Thanh điều hướng */}
+      <SidebarNav
+        activeTab={activeTab}
+        onChangeTab={setActiveTab}
+        postCount={posts.length}
+        profile={profile}
+        onResetData={handleResetData}
+      />
+
+      {/* Cột 2: Nội dung chính (Bảng tin hoặc Không gian Yope) */}
+      <main
+        className={`center-column ${
+          activeTab === "chat" ? "hide-on-mobile" : ""
+        }`}
+      >
+        {activeTab === "profile" ? (
+          <YopeProfileSpace profile={profile} onUpdateProfile={setProfile} />
+        ) : (
+          <FeedInstagram
+            posts={posts}
+            friends={CLASS_FRIENDS}
+            activeFriendId={activeFriendId}
+            showFeed={showFeed}
+            onToggleFeed={() => setShowFeed((prev) => !prev)}
+            onSelectFriend={handleSelectFriend}
+            onAddPost={handleAddPost}
+            onToggleLike={handleToggleLike}
+            onDoubleLike={handleDoubleLike}
+            onAddComment={handleAddComment}
+            onShareToChat={handleSharePostToChat}
+          />
+        )}
       </main>
-      <Footer />
-    </>
+
+      {/* Cột 3: Nhắn tin trực tiếp */}
+      <div
+        className={`right-column ${
+          activeTab === "chat" ? "show-on-mobile" : ""
+        }`}
+      >
+        <DirectMessagePanel
+          friends={CLASS_FRIENDS}
+          activeFriendId={activeFriendId}
+          conversations={conversations}
+          onSelectFriend={setActiveFriendId}
+          onSendMessage={handleSendMessage}
+          onReactMessage={handleReactMessage}
+        />
+      </div>
+    </div>
   );
 }
 
