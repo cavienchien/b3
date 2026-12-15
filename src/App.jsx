@@ -4,10 +4,10 @@ import webBgImg from "./assets/images/web-bg.jpg";
 import SidebarNav from "./components/SidebarNav";
 import FeedInstagram from "./components/FeedInstagram";
 import YopeProfileSpace from "./components/YopeProfileSpace";
-import DirectMessagePanel from "./components/DirectMessagePanel";
+import ExplorePanel from "./components/ExplorePanel";
 import {
   CLASS_FRIENDS,
-  INITIAL_CONVERSATIONS,
+  INITIAL_NOTES,
   INITIAL_POSTS,
   INITIAL_PROFILE,
 } from "./data/mockSocialData";
@@ -23,7 +23,7 @@ const REACTION_EMOJI_MAP = {
 const STORAGE_KEYS = {
   POSTS: "letters_social_posts_v4",
   PROFILE: "letters_social_profile_v4",
-  CHATS: "letters_social_chats_v4",
+  NOTES: "letters_social_notes_v1",
 };
 
 // Đọc dữ liệu từ localStorage, nếu chưa có thì dùng dữ liệu mẫu
@@ -41,7 +41,9 @@ function saveToStorage(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    alert("Bộ nhớ trình duyệt đã đầy (ảnh quá nặng). Hãy thử ảnh dung lượng nhỏ hơn nhé!");
+    alert(
+      "Bộ nhớ trình duyệt đã đầy (ảnh quá nặng). Hãy thử ảnh dung lượng nhỏ hơn nhé!"
+    );
   }
 }
 
@@ -56,8 +58,11 @@ function getCurrentTime() {
 function App() {
   const [activeTab, setActiveTab] = useState("feed");
   const [showFeed, setShowFeed] = useState(true);
-  const [showChat, setShowChat] = useState(false);
-  const [activeFriendId, setActiveFriendId] = useState(CLASS_FRIENDS[0].id);
+
+  // State tìm kiếm & lọc bài viết ở cột Khám phá bên phải
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("newest"); // "newest" | "popular" | "photos"
+  const [selectedAuthorId, setSelectedAuthorId] = useState("");
 
   const [posts, setPosts] = useState(() =>
     loadFromStorage(STORAGE_KEYS.POSTS, INITIAL_POSTS)
@@ -65,8 +70,8 @@ function App() {
   const [profile, setProfile] = useState(() =>
     loadFromStorage(STORAGE_KEYS.PROFILE, INITIAL_PROFILE)
   );
-  const [conversations, setConversations] = useState(() =>
-    loadFromStorage(STORAGE_KEYS.CHATS, INITIAL_CONVERSATIONS)
+  const [notes, setNotes] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.NOTES, INITIAL_NOTES)
   );
 
   // Đồng bộ tiêu đề tab trình duyệt khi tổng số bài viết thay đổi
@@ -140,8 +145,8 @@ function App() {
   }, [profile]);
 
   useEffect(() => {
-    saveToStorage(STORAGE_KEYS.CHATS, conversations);
-  }, [conversations]);
+    saveToStorage(STORAGE_KEYS.NOTES, notes);
+  }, [notes]);
 
   // Đăng bài viết mới lên đầu bảng tin
   function handleAddPost(content, imageBase64) {
@@ -274,86 +279,32 @@ function App() {
     );
   }
 
-  // Chọn bạn bè để mở khung trò chuyện
-  function handleSelectFriend(friendId) {
-    setActiveFriendId(friendId);
-    setShowChat(true);
-    if (window.innerWidth <= 980) {
-      setActiveTab("chat");
-    }
+  // Quản lý ghi chú nhanh ở cột Khám phá
+  function handleAddNote(text) {
+    setNotes((prev) => [{ id: `n-${Date.now()}`, text, done: false }, ...prev]);
   }
 
-  // Bật / tắt khung tin nhắn khi bấm nút Tin nhắn ở thanh điều hướng
-  function handleToggleChat() {
-    if (window.innerWidth <= 980) {
-      if (activeTab === "chat") {
-        setActiveTab("feed");
-        setShowChat(false);
-      } else {
-        setActiveTab("chat");
-        setShowChat(true);
-      }
-    } else {
-      setShowChat((prev) => !prev);
-    }
+  function handleToggleNote(noteId) {
+    setNotes((prev) =>
+      prev.map((n) => (n.id === noteId ? { ...n, done: !n.done } : n))
+    );
   }
 
-  // Đóng khung tin nhắn
-  function handleCloseChat() {
-    setShowChat(false);
-    if (activeTab === "chat") {
-      setActiveTab("feed");
-    }
+  function handleDeleteNote(noteId) {
+    setNotes((prev) => prev.filter((n) => n.id !== noteId));
   }
 
-  // Gửi tin nhắn văn bản
-  function handleSendMessage(friendId, text) {
-    const newMsg = {
-      id: `m-${Date.now()}`,
-      sender: "me",
-      text,
-      time: getCurrentTime(),
-      reaction: "",
-    };
-    setConversations((prev) => ({
-      ...prev,
-      [friendId]: [...(prev[friendId] || []), newMsg],
-    }));
+  // Chọn bạn ở cột phải -> lọc bài viết & quay về Bảng tin
+  function handleSelectAuthor(authorId) {
+    setSelectedAuthorId(authorId);
+    setActiveTab("feed");
   }
 
-  // Chia sẻ bài viết từ Bảng tin vào cuộc trò chuyện đang mở
-  function handleSharePostToChat(post) {
-    const sharedMsg = {
-      id: `m-${Date.now()}`,
-      sender: "me",
-      text: "Mình vừa chia sẻ bài viết này nè!",
-      time: getCurrentTime(),
-      reaction: "",
-      sharedPost: {
-        author: post.author,
-        content: post.content,
-      },
-    };
-    setConversations((prev) => ({
-      ...prev,
-      [activeFriendId]: [...(prev[activeFriendId] || []), sharedMsg],
-    }));
-    setShowChat(true);
-    if (window.innerWidth <= 980) {
-      setActiveTab("chat");
-    }
-  }
-
-  // Thả cảm xúc nhanh vào tin nhắn (nhấp lại cùng cảm xúc sẽ gỡ bỏ)
-  function handleReactMessage(friendId, msgId, emoji) {
-    setConversations((prev) => ({
-      ...prev,
-      [friendId]: (prev[friendId] || []).map((msg) =>
-        msg.id === msgId
-          ? { ...msg, reaction: msg.reaction === emoji ? "" : emoji }
-          : msg
-      ),
-    }));
+  // Xóa toàn bộ bộ lọc tìm kiếm
+  function handleClearFilter() {
+    setSearchQuery("");
+    setSortBy("newest");
+    setSelectedAuthorId("");
   }
 
   // Khôi phục dữ liệu mẫu ban đầu
@@ -363,12 +314,39 @@ function App() {
     }
     localStorage.removeItem(STORAGE_KEYS.POSTS);
     localStorage.removeItem(STORAGE_KEYS.PROFILE);
-    localStorage.removeItem(STORAGE_KEYS.CHATS);
+    localStorage.removeItem(STORAGE_KEYS.NOTES);
     setPosts(INITIAL_POSTS);
     setProfile(INITIAL_PROFILE);
-    setConversations(INITIAL_CONVERSATIONS);
+    setNotes(INITIAL_NOTES);
+    handleClearFilter();
     setActiveTab("feed");
   }
+
+  // Tính toán danh sách bài viết sau khi tìm kiếm / lọc / sắp xếp
+  const filteredPosts = posts
+    .filter((post) => {
+      if (selectedAuthorId && post.authorId !== selectedAuthorId) return false;
+      if (sortBy === "photos" && !post.image) return false;
+      if (searchQuery.trim()) {
+        const q = searchQuery.trim().toLowerCase();
+        return (
+          post.author.toLowerCase().includes(q) ||
+          post.content.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    })
+    .sort((a, b) => (sortBy === "popular" ? b.likes - a.likes : 0));
+
+  // Nhãn mô tả bộ lọc đang bật
+  const selectedFriend = CLASS_FRIENDS.find((f) => f.id === selectedAuthorId);
+  const filterParts = [];
+  if (selectedFriend) filterParts.push(`Bạn: ${selectedFriend.name}`);
+  if (searchQuery.trim()) filterParts.push(`Từ khóa: "${searchQuery.trim()}"`);
+  if (sortBy === "popular") filterParts.push("Nhiều cảm xúc nhất");
+  if (sortBy === "photos") filterParts.push("Chỉ bài có ảnh");
+  const activeFilterLabel =
+    filterParts.length > 0 ? `Đang lọc — ${filterParts.join(" · ")}` : "";
 
   return (
     <>
@@ -379,68 +357,75 @@ function App() {
         aria-hidden="true"
       />
 
-      <div className={`app-layout ${showChat ? "with-chat" : ""}`}>
-      {/* Cột 1: Thanh điều hướng */}
-      <SidebarNav
-        activeTab={activeTab}
-        showChat={showChat}
-        onChangeTab={setActiveTab}
-        onToggleChat={handleToggleChat}
-        postCount={posts.length}
-        profile={profile}
-        onResetData={handleResetData}
-      />
+      {/* Bố cục 3 cột luôn cố định -> không bao giờ bị nhảy giao diện */}
+      <div className="app-layout">
+        {/* Cột 1: Thanh điều hướng */}
+        <SidebarNav
+          activeTab={activeTab}
+          onChangeTab={setActiveTab}
+          postCount={posts.length}
+          profile={profile}
+          onResetData={handleResetData}
+        />
 
-      {/* Cột 2: Nội dung chính (Bảng tin hoặc Trang cá nhân) */}
-      <main
-        className={`center-column ${
-          activeTab === "chat" ? "hide-on-mobile" : ""
-        }`}
-      >
-        {activeTab === "profile" ? (
-          <YopeProfileSpace
-            profile={profile}
-            savedPosts={posts.filter((p) => p.saved)}
-            onUpdateProfile={setProfile}
-            onToggleSavePost={handleToggleSavePost}
-          />
-        ) : (
-          <FeedInstagram
-            posts={posts}
-            friends={CLASS_FRIENDS}
-            activeFriendId={activeFriendId}
-            showFeed={showFeed}
-            onToggleFeed={() => setShowFeed((prev) => !prev)}
-            onSelectFriend={handleSelectFriend}
-            onAddPost={handleAddPost}
-            onReactPost={handleReactPost}
-            onDoubleLike={handleDoubleLike}
-            onToggleSavePost={handleToggleSavePost}
-            onAddComment={handleAddComment}
-            onAddReply={handleAddReply}
-            onShareToChat={handleSharePostToChat}
-          />
-        )}
-      </main>
-
-      {/* Cột 3: Nhắn tin trực tiếp (chỉ hiện khi người dùng bấm Nhắn tin / Tin nhắn) */}
-      {showChat && (
-        <div
-          className={`right-column ${
-            activeTab === "chat" ? "show-on-mobile" : ""
+        {/* Cột 2: Nội dung chính (Bảng tin hoặc Trang cá nhân) */}
+        <main
+          className={`center-column ${
+            activeTab === "explore" ? "hide-on-mobile" : ""
           }`}
         >
-          <DirectMessagePanel
+          {activeTab === "profile" ? (
+            <YopeProfileSpace
+              profile={profile}
+              savedPosts={posts.filter((p) => p.saved)}
+              onUpdateProfile={setProfile}
+              onToggleSavePost={handleToggleSavePost}
+            />
+          ) : (
+            <FeedInstagram
+              posts={filteredPosts}
+              totalCount={posts.length}
+              activeFilterLabel={activeFilterLabel}
+              onClearFilter={handleClearFilter}
+              showFeed={showFeed}
+              onToggleFeed={() => setShowFeed((prev) => !prev)}
+              onAddPost={handleAddPost}
+              onReactPost={handleReactPost}
+              onDoubleLike={handleDoubleLike}
+              onToggleSavePost={handleToggleSavePost}
+              onAddComment={handleAddComment}
+              onAddReply={handleAddReply}
+            />
+          )}
+        </main>
+
+        {/* Cột 3: Bảng Khám phá & Tiện ích lớp học (luôn cố định bên phải) */}
+        <div
+          className={`right-column ${
+            activeTab === "explore" ? "show-on-mobile" : ""
+          }`}
+        >
+          <ExplorePanel
             friends={CLASS_FRIENDS}
-            activeFriendId={activeFriendId}
-            conversations={conversations}
-            onSelectFriend={setActiveFriendId}
-            onSendMessage={handleSendMessage}
-            onReactMessage={handleReactMessage}
-            onClose={handleCloseChat}
+            posts={posts}
+            searchQuery={searchQuery}
+            onSearchChange={(val) => {
+              setSearchQuery(val);
+              if (activeTab === "profile") setActiveTab("feed");
+            }}
+            sortBy={sortBy}
+            onSortChange={(val) => {
+              setSortBy(val);
+              if (activeTab === "profile") setActiveTab("feed");
+            }}
+            selectedAuthorId={selectedAuthorId}
+            onSelectAuthor={handleSelectAuthor}
+            notes={notes}
+            onAddNote={handleAddNote}
+            onToggleNote={handleToggleNote}
+            onDeleteNote={handleDeleteNote}
           />
         </div>
-      )}
       </div>
     </>
   );

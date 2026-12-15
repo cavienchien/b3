@@ -275,57 +275,8 @@ export const INITIAL_PROFILE = {
   ],
 };
 
-export const INITIAL_CONVERSATIONS = {
-  "minh-anh": [
-    {
-      id: "m1",
-      sender: "them",
-      text: "Châu ơi làm tới phần nào của bài React rồi?",
-      time: "08:35",
-      reaction: "",
-    },
-    {
-      id: "m2",
-      sender: "me",
-      text: "Mình đang dựng giao diện MXH nè!",
-      time: "08:37",
-      reaction: "❤️",
-    },
-  ],
-  "quoc-bao": [
-    {
-      id: "m3",
-      sender: "them",
-      text: "Nay đẩy bài lên GitHub chung luôn nha.",
-      time: "09:20",
-      reaction: "👍",
-    },
-  ],
-  "hoai-nam": [
-    {
-      id: "m4",
-      sender: "them",
-      text: "Cái nút chia sẻ bài viết vào chat hay ghê.",
-      time: "10:12",
-      reaction: "",
-    },
-  ],
-  "thu-ha": [
-    {
-      id: "m5",
-      sender: "them",
-      text: "MY WALL màu hồng nhìn đúng vibe Yope luôn á!",
-      time: "11:25",
-      reaction: "😂",
-    },
-  ],
-  "gia-huy": [
-    {
-      id: "m6",
-      sender: "them",
-      text: "Tụi mình ngồi sân trường làm bài nhóm nè, Châu ra không?",
-      time: "13:48",
-      reaction: "",
-    },
-  ],
-};
+export const INITIAL_NOTES = [
+  { id: "n1", text: "Hoàn thành bài thực hành React + Vite", done: true },
+  { id: "n2", text: "Kiểm tra link web trên GitHub Pages", done: false },
+  { id: "n3", text: "Đi ngủ sớm trước 12 giờ đêm", done: false },
+];

@@ -18,18 +18,17 @@ function readFileAsBase64(file, callback) {
 
 function FeedInstagram({
   posts,
-  friends,
-  activeFriendId,
+  totalCount,
+  activeFilterLabel,
+  onClearFilter,
   showFeed,
   onToggleFeed,
-  onSelectFriend,
   onAddPost,
   onReactPost,
   onDoubleLike,
   onToggleSavePost,
   onAddComment,
   onAddReply,
-  onShareToChat,
 }) {
   const [newContent, setNewContent] = useState("");
   const [newImage, setNewImage] = useState("");
@@ -37,7 +36,7 @@ function FeedInstagram({
   const [replyingTo, setReplyingTo] = useState(null);
   const [replyText, setReplyText] = useState("");
   const [heartAnimId, setHeartAnimId] = useState(null);
-  const [sharedPostId, setSharedPostId] = useState(null);
+  const [copiedPostId, setCopiedPostId] = useState(null);
   const [openPickerPostId, setOpenPickerPostId] = useState(null);
 
   // Chọn ảnh từ máy tính khi đăng bài mới
@@ -99,14 +98,15 @@ function FeedInstagram({
     );
   }
 
-  // Xử lý chia sẻ bài viết sang khung chat đang mở
-  function handleShareClick(post) {
-    onShareToChat(post);
-    setSharedPostId(post.id);
-    setTimeout(() => setSharedPostId(null), 1500);
+  // Sao chép nhanh nội dung bài viết
+  function handleCopyPost(post) {
+    const copyText = `${post.author}: ${post.content}`;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(copyText).catch(() => {});
+    }
+    setCopiedPostId(post.id);
+    setTimeout(() => setCopiedPostId(null), 1500);
   }
-
-  const activeFriend = friends.find((f) => f.id === activeFriendId);
 
   return (
     <section className="feed-container">
@@ -114,7 +114,7 @@ function FeedInstagram({
       <div className="panel-card feed-top-bar">
         <div>
           <h2 className="section-title">Bảng tin lớp học</h2>
-          <p className="section-sub">Tổng cộng: {posts.length} bài viết</p>
+          <p className="section-sub">Tổng cộng: {totalCount} bài viết</p>
         </div>
         <button type="button" className="btn-primary" onClick={onToggleFeed}>
           {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
@@ -159,10 +159,24 @@ function FeedInstagram({
         </div>
       </form>
 
+      {/* Thanh báo trạng thái đang lọc (nếu người dùng đang tìm kiếm / lọc theo bạn) */}
+      {activeFilterLabel && (
+        <div className="panel-card filter-banner">
+          <span>{activeFilterLabel}</span>
+          <button type="button" className="btn-mini" onClick={onClearFilter}>
+            ✕ Xóa bộ lọc
+          </button>
+        </div>
+      )}
+
       {/* 3. Danh sách bài viết (có thể ẩn/hiện) */}
       {!showFeed ? (
         <div className="panel-card empty-box">
           <p>Bảng tin đang được tạm ẩn. Nhấn "Hiện bảng tin" để xem lại nhé!</p>
+        </div>
+      ) : posts.length === 0 ? (
+        <div className="panel-card empty-box">
+          <p>Không tìm thấy bài viết nào khớp với bộ lọc hiện tại.</p>
         </div>
       ) : (
         <div className="post-list">
@@ -199,15 +213,6 @@ function FeedInstagram({
                       <span className="ig-time">{post.time}</span>
                     </div>
                   </div>
-                  {post.authorId && (
-                    <button
-                      type="button"
-                      className="btn-mini"
-                      onClick={() => onSelectFriend(post.authorId)}
-                    >
-                      Nhắn tin
-                    </button>
-                  )}
                 </div>
 
                 {/* Nội dung bài viết nằm ngay dưới tên người đăng */}
@@ -249,7 +254,7 @@ function FeedInstagram({
                   </span>
                 </div>
 
-                {/* Thanh nút tương tác: 5 cảm xúc kiểu Facebook + Lưu bài + Gửi vào chat */}
+                {/* Thanh nút tương tác: 5 cảm xúc kiểu Facebook + Lưu bài + Sao chép */}
                 <div className="ig-actions-row">
                   <div className="ig-left-actions">
                     <div
@@ -259,7 +264,6 @@ function FeedInstagram({
                       onMouseEnter={() => setOpenPickerPostId(post.id)}
                       onMouseLeave={() => setOpenPickerPostId(null)}
                     >
-                      {/* Thanh popup 5 cảm xúc nổi lên khi rê chuột */}
                       <div className="fb-reaction-dock">
                         {REACTIONS.map((item) => (
                           <button
@@ -318,14 +322,9 @@ function FeedInstagram({
                   <button
                     type="button"
                     className="btn-ghost share-btn"
-                    onClick={() => handleShareClick(post)}
-                    title={`Gửi vào khung chat với ${
-                      activeFriend ? activeFriend.shortName : "bạn bè"
-                    }`}
+                    onClick={() => handleCopyPost(post)}
                   >
-                    {sharedPostId === post.id
-                      ? "✓ Đã gửi vào chat"
-                      : "✈️ Gửi vào chat"}
+                    {copiedPostId === post.id ? "✓ Đã sao chép" : "📋 Sao chép"}
                   </button>
                 </div>
 
@@ -370,7 +369,6 @@ function FeedInstagram({
                             </div>
                           </div>
 
-                          {/* Nhánh con: danh sách câu trả lời lùi vào theo cây */}
                           {(replies.length > 0 || isReplyingHere) && (
                             <div className="fb-replies-branch">
                               {replies.map((rep) => (

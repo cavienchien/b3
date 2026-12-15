@@ -2,9 +2,7 @@
 
 function SidebarNav({
   activeTab,
-  showChat,
   onChangeTab,
-  onToggleChat,
   postCount,
   profile,
   onResetData,
@@ -41,11 +39,13 @@ function SidebarNav({
 
         <button
           type="button"
-          className={`nav-btn ${showChat || activeTab === "chat" ? "active" : ""}`}
-          onClick={onToggleChat}
+          className={`nav-btn mobile-only ${
+            activeTab === "explore" ? "active" : ""
+          }`}
+          onClick={() => onChangeTab("explore")}
         >
-          <span className="nav-icon">💬</span>
-          <span className="nav-label">Tin nhắn</span>
+          <span className="nav-icon">✨</span>
+          <span className="nav-label">Khám phá</span>
         </button>
       </nav>
 
