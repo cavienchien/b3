@@ -211,34 +211,29 @@ function FeedInstagram({
                 )}
               </div>
 
-              {/* Khung ảnh / thẻ màu minh họa (hỗ trợ nhấp đúp chuột để thả tim) */}
-              <div
-                className="ig-media-box"
-                onDoubleClick={() => handleImageDoubleClick(post.id)}
-                title="Nhấp đúp chuột vào đây để thả tim"
-              >
-                {post.image ? (
+              {/* Nội dung bài viết nằm ngay dưới tên người đăng */}
+              {post.content && (
+                <p className="post-body-text">{post.content}</p>
+              )}
+
+              {/* Chỉ hiện khung ảnh nếu bài viết có ảnh (nhấp đúp để thả tim) */}
+              {post.image && (
+                <div
+                  className="ig-media-box"
+                  onDoubleClick={() => handleImageDoubleClick(post.id)}
+                  title="Nhấp đúp chuột vào ảnh để thả tim"
+                >
                   <img
                     src={post.image}
-                    alt={post.content}
+                    alt={post.content || "Ảnh bài viết"}
                     className="ig-post-img"
                   />
-                ) : (
-                  <div
-                    className="ig-color-poster"
-                    style={{ background: post.cardBg }}
-                  >
-                    <span className="poster-emoji">{post.cardEmoji || "✨"}</span>
-                    <p className="poster-label">
-                      {post.cardLabel || post.content}
-                    </p>
-                  </div>
-                )}
 
-                {heartAnimId === post.id && (
-                  <span className="double-click-heart">❤️</span>
-                )}
-              </div>
+                  {heartAnimId === post.id && (
+                    <span className="double-click-heart">❤️</span>
+                  )}
+                </div>
+              )}
 
               {/* Thanh nút tương tác */}
               <div className="ig-actions-row">
@@ -268,11 +263,6 @@ function FeedInstagram({
                     : "✈️ Gửi vào chat"}
                 </button>
               </div>
-
-              {/* Nội dung bài viết */}
-              <p className="ig-caption">
-                <strong>{post.author}</strong> {post.content}
-              </p>
 
               {/* Danh sách bình luận dạng cây trả lời như Facebook */}
               {post.comments.length > 0 && (

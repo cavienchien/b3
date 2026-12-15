@@ -523,9 +523,13 @@ textarea:focus {
   color: var(--text-muted);
 }
 
-.ig-caption {
+.post-body-text {
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--text-main);
+  white-space: pre-wrap;
+  word-break: break-word;
 }
 
 /* Cây bình luận trả lời giống Facebook */

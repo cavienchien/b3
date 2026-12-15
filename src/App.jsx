@@ -12,9 +12,9 @@ import {
 } from "./data/mockSocialData";
 
 const STORAGE_KEYS = {
-  POSTS: "letters_social_posts_v3",
-  PROFILE: "letters_social_profile_v3",
-  CHATS: "letters_social_chats_v3",
+  POSTS: "letters_social_posts_v4",
+  PROFILE: "letters_social_profile_v4",
+  CHATS: "letters_social_chats_v4",
 };
 
 // Đọc dữ liệu từ localStorage, nếu chưa có thì dùng dữ liệu mẫu
@@ -65,6 +65,45 @@ function App() {
     document.title = `MXH - ${posts.length} bài viết`;
   }, [posts.length]);
 
+  // Đảm bảo ảnh AI luôn được gắn đầy đủ cho dữ liệu mẫu (kể cả khi Vite HMR giữ state cũ)
+  useEffect(() => {
+    setPosts((prev) => {
+      let changed = false;
+      const updated = prev.map((post) => {
+        const sample = INITIAL_POSTS.find((p) => p.id === post.id);
+        if (sample && !post.image) {
+          changed = true;
+          return { ...post, image: sample.image };
+        }
+        return post;
+      });
+      const existingIds = new Set(updated.map((p) => p.id));
+      const missingSamples = INITIAL_POSTS.filter((p) => !existingIds.has(p.id));
+      if (missingSamples.length > 0) {
+        changed = true;
+        return [...updated, ...missingSamples];
+      }
+      return changed ? updated : prev;
+    });
+
+    setProfile((prev) => {
+      const needAvatar = !prev.avatarImage;
+      const updatedWall = (prev.wallPhotos || []).map((photo) => {
+        const sample = INITIAL_PROFILE.wallPhotos.find((w) => w.id === photo.id);
+        return sample && !photo.image ? { ...photo, image: sample.image } : photo;
+      });
+      const wallChanged = updatedWall.some(
+        (w, i) => w !== (prev.wallPhotos || [])[i]
+      );
+      if (!needAvatar && !wallChanged) return prev;
+      return {
+        ...prev,
+        avatarImage: prev.avatarImage || INITIAL_PROFILE.avatarImage,
+        wallPhotos: updatedWall,
+      };
+    });
+  }, []);
+
   // Tự động lưu State vào localStorage
   useEffect(() => {
     saveToStorage(STORAGE_KEYS.POSTS, posts);
@@ -88,13 +127,10 @@ function App() {
       avatarImage: profile.avatarImage || "",
       avatarBg: profile.avatarBg,
       time: getCurrentTime(),
-      content: content || "Chia sẻ một khoảnh khắc mới ✨",
+      content: content || (imageBase64 ? "" : "Chia sẻ một khoảnh khắc mới ✨"),
       likes: 0,
       liked: false,
       image: imageBase64,
-      cardBg: "linear-gradient(135deg, #db2777, #7c3aed)",
-      cardEmoji: "💌",
-      cardLabel: content || "Khoảnh khắc mới",
       comments: [],
     };
     setPosts((prev) => [newPost, ...prev]);
