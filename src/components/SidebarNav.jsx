@@ -6,8 +6,8 @@ function SidebarNav({ activeTab, onChangeTab, postCount, profile }) {
       <div className="brand-box">
         <div className="brand-logo">✉️</div>
         <div>
-          <h1 className="brand-title">MXH</h1>
-          <p className="brand-sub">Châu Ngọc Minh Thư-501250493</p>
+          <h1 className="brand-title">Châu Ngọc Minh Thư</h1>
+          <p className="brand-sub">501250493</p>
         </div>
       </div>
 
