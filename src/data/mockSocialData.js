@@ -194,7 +194,11 @@ export const INITIAL_PROFILE = {
   avatarBg: "linear-gradient(135deg, #ff4fa3, #7c3aed)",
   wallTheme: "pink",
   statusBubble: "hello i'm here",
-  bios: ["đi ngủ", "cần đi ngủ", "rất thiếu ngủ"],
+  bios: [
+    "Học chắc React mỗi ngày một chút",
+    "Code sạch, giao diện đẹp, không ngại bug",
+    "Mục tiêu chinh phục môn Ứng dụng Web điểm A+ 🚀",
+  ],
   interests: [
     {
       id: "int-1",

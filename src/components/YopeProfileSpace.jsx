@@ -108,8 +108,8 @@ function YopeProfileSpace({ profile }) {
         </div>
 
         <div className="wall-pin-bar">
-          📌 tóm tắt: góc lưu giữ kỷ niệm, ảnh dìm và những ngày thiếu ngủ của{" "}
-          {profile.name}
+          📌 tóm tắt: góc lưu giữ kỷ niệm, góc học tập và hành trình chinh phục
+          React của {profile.name}
         </div>
 
         <div className="wall-header-row">
