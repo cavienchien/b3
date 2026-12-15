@@ -255,7 +255,7 @@ function FeedInstagram({ posts, showFeed, onToggleFeed, onLike }) {
       <div className="panel-card feed-top-bar">
         <div>
           <h2 className="section-title">Bảng tin ({posts.length} bài viết)</h2>
-          <p className="section-sub">Lớp Ứng dụng Web · Buổi 5</p>
+          <p className="section-sub">Châu Ngọc Minh Thư-501250493 · Buổi 5</p>
         </div>
         <button type="button" className="btn-primary" onClick={onToggleFeed}>
           {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}

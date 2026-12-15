@@ -7,7 +7,7 @@ function SidebarNav({ activeTab, onChangeTab, postCount, profile }) {
         <div className="brand-logo">✉️</div>
         <div>
           <h1 className="brand-title">MXH</h1>
-          <p className="brand-sub">Lớp Ứng dụng Web</p>
+          <p className="brand-sub">Châu Ngọc Minh Thư-501250493</p>
         </div>
       </div>
 
@@ -69,7 +69,7 @@ function SidebarNav({ activeTab, onChangeTab, postCount, profile }) {
           </div>
         </div>
 
-        <footer className="sidebar-copy">© 2026 | MXH Mini</footer>
+        <footer className="sidebar-copy">© 2026 | Châu Ngọc Minh Thư-501250493</footer>
       </div>
     </aside>
   );
