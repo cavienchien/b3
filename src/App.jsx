@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import "./App.css";
+import webBgImg from "./assets/images/web-bg.jpg";
 import SidebarNav from "./components/SidebarNav";
 import FeedInstagram from "./components/FeedInstagram";
 import YopeProfileSpace from "./components/YopeProfileSpace";
@@ -73,13 +74,15 @@ function App() {
     document.title = `MXH - ${posts.length} bài viết`;
   }, [posts.length]);
 
-  // Đảm bảo ảnh AI luôn được gắn đầy đủ cho dữ liệu mẫu (kể cả khi Vite HMR giữ state cũ)
+  // Luôn đồng bộ đúng đường dẫn ảnh AI gốc từ Vite (kể cả khi đổi base /b3/ hay deploy GitHub Pages),
+  // chỉ giữ nguyên các ảnh Base64 (data:...) do người dùng tự tải từ thiết bị lên
   useEffect(() => {
     setPosts((prev) => {
       let changed = false;
       const updated = prev.map((post) => {
         const sample = INITIAL_POSTS.find((p) => p.id === post.id);
-        if (sample && !post.image) {
+        const isUserUpload = post.image && post.image.startsWith("data:");
+        if (sample && !isUserUpload && post.image !== sample.image) {
           changed = true;
           return { ...post, image: sample.image };
         }
@@ -95,18 +98,33 @@ function App() {
     });
 
     setProfile((prev) => {
-      const needAvatar = !prev.avatarImage;
+      const isUserAvatar =
+        prev.avatarImage && prev.avatarImage.startsWith("data:");
+      const nextAvatar = isUserAvatar
+        ? prev.avatarImage
+        : INITIAL_PROFILE.avatarImage;
+      const needAvatar = nextAvatar !== prev.avatarImage;
+
       const updatedWall = (prev.wallPhotos || []).map((photo) => {
         const sample = INITIAL_PROFILE.wallPhotos.find((w) => w.id === photo.id);
-        return sample && !photo.image ? { ...photo, image: sample.image } : photo;
+        if (!sample) return photo;
+        const isUserPhoto = photo.image && photo.image.startsWith("data:");
+        const nextImage = isUserPhoto ? photo.image : sample.image;
+        const nextSticker =
+          photo.sticker !== undefined ? photo.sticker : sample.sticker;
+        if (nextImage !== photo.image || nextSticker !== photo.sticker) {
+          return { ...photo, image: nextImage, sticker: nextSticker };
+        }
+        return photo;
       });
+
       const wallChanged = updatedWall.some(
         (w, i) => w !== (prev.wallPhotos || [])[i]
       );
       if (!needAvatar && !wallChanged) return prev;
       return {
         ...prev,
-        avatarImage: prev.avatarImage || INITIAL_PROFILE.avatarImage,
+        avatarImage: nextAvatar,
         wallPhotos: updatedWall,
       };
     });
@@ -353,7 +371,15 @@ function App() {
   }
 
   return (
-    <div className={`app-layout ${showChat ? "with-chat" : ""}`}>
+    <>
+      {/* Lớp hình nền cố định phía dưới (mượt trên Điện thoại, Điện thoại gập, iPad và Laptop) */}
+      <div
+        className="page-bg-fixed"
+        style={{ backgroundImage: `url(${webBgImg})` }}
+        aria-hidden="true"
+      />
+
+      <div className={`app-layout ${showChat ? "with-chat" : ""}`}>
       {/* Cột 1: Thanh điều hướng */}
       <SidebarNav
         activeTab={activeTab}
@@ -415,7 +441,8 @@ function App() {
           />
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
 
