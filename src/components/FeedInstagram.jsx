@@ -181,12 +181,20 @@ function FeedInstagram({
               {/* Đầu bài viết */}
               <div className="ig-post-header">
                 <div className="ig-author">
-                  <div
-                    className="avatar-circle"
-                    style={{ background: post.avatarBg }}
-                  >
-                    {post.avatarText}
-                  </div>
+                  {post.avatarImage ? (
+                    <img
+                      src={post.avatarImage}
+                      alt={post.author}
+                      className="avatar-circle avatar-img"
+                    />
+                  ) : (
+                    <div
+                      className="avatar-circle"
+                      style={{ background: post.avatarBg }}
+                    >
+                      {post.avatarText}
+                    </div>
+                  )}
                   <div>
                     <strong>{post.author}</strong>
                     <span className="ig-time">{post.time}</span>

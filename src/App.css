@@ -6,9 +6,15 @@
   margin: 0 auto;
   padding: 20px 16px;
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr) 340px;
+  grid-template-columns: 240px minmax(0, 760px);
+  justify-content: center;
   gap: 20px;
   align-items: start;
+}
+
+.app-layout.with-chat {
+  grid-template-columns: 240px minmax(0, 1fr) 340px;
+  justify-content: stretch;
 }
 
 .panel-card {
@@ -46,6 +52,10 @@
   color: #fff;
   flex-shrink: 0;
   user-select: none;
+}
+
+.avatar-img {
+  object-fit: cover;
 }
 
 .avatar-sm {
@@ -703,7 +713,7 @@ textarea:focus {
 .hero-top-actions {
   width: 100%;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   z-index: 1;
   margin-bottom: 12px;
@@ -745,6 +755,14 @@ textarea:focus {
   display: grid;
   place-items: center;
   font-size: 44px;
+  overflow: hidden;
+}
+
+.yope-main-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
 }
 
 .status-speech-bubble {
@@ -1044,6 +1062,18 @@ textarea:focus {
   gap: 2px;
 }
 
+.dm-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.dm-close-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
 .dm-hint {
   font-size: 12px;
   color: var(--text-muted);
@@ -1204,7 +1234,8 @@ textarea:focus {
    6. RESPONSIVE (MÁY TÍNH BẢNG & ĐIỆN THOẠI - THANH NỔI YOPE)
    ========================================================= */
 @media (max-width: 980px) {
-  .app-layout {
+  .app-layout,
+  .app-layout.with-chat {
     grid-template-columns: 1fr;
     padding-bottom: 92px;
   }

@@ -1,18 +1,14 @@
-// Thanh điều hướng bên trái (trên điện thoại sẽ thu gọn thành thanh nổi ở đáy màn hình kiểu Yope)
+// Thanh điều hướng bên trái (trên điện thoại thu gọn thành thanh nổi ở đáy màn hình kiểu Yope)
 
 function SidebarNav({
   activeTab,
+  showChat,
   onChangeTab,
+  onToggleChat,
   postCount,
   profile,
   onResetData,
 }) {
-  const navItems = [
-    { id: "feed", icon: "🏠", label: "Bảng tin", badge: postCount },
-    { id: "profile", icon: "👤", label: "Trang cá nhân", badge: `🔥${profile.streak}` },
-    { id: "chat", icon: "💬", label: "Tin nhắn", mobileOnly: true },
-  ];
-
   return (
     <aside className="sidebar-nav">
       <div className="brand-box">
@@ -24,22 +20,33 @@ function SidebarNav({
       </div>
 
       <nav className="nav-menu">
-        {navItems.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`nav-btn ${activeTab === item.id ? "active" : ""} ${
-              item.mobileOnly ? "mobile-only" : ""
-            }`}
-            onClick={() => onChangeTab(item.id)}
-          >
-            <span className="nav-icon">{item.icon}</span>
-            <span className="nav-label">{item.label}</span>
-            {item.badge !== undefined && (
-              <span className="nav-badge">{item.badge}</span>
-            )}
-          </button>
-        ))}
+        <button
+          type="button"
+          className={`nav-btn ${activeTab === "feed" ? "active" : ""}`}
+          onClick={() => onChangeTab("feed")}
+        >
+          <span className="nav-icon">🏠</span>
+          <span className="nav-label">Bảng tin</span>
+          <span className="nav-badge">{postCount}</span>
+        </button>
+
+        <button
+          type="button"
+          className={`nav-btn ${activeTab === "profile" ? "active" : ""}`}
+          onClick={() => onChangeTab("profile")}
+        >
+          <span className="nav-icon">👤</span>
+          <span className="nav-label">Trang cá nhân</span>
+        </button>
+
+        <button
+          type="button"
+          className={`nav-btn ${showChat || activeTab === "chat" ? "active" : ""}`}
+          onClick={onToggleChat}
+        >
+          <span className="nav-icon">💬</span>
+          <span className="nav-label">Tin nhắn</span>
+        </button>
       </nav>
 
       <div className="sidebar-footer">
@@ -48,12 +55,20 @@ function SidebarNav({
           onClick={() => onChangeTab("profile")}
           title="Xem trang cá nhân"
         >
-          <div
-            className="avatar-circle"
-            style={{ background: profile.avatarBg }}
-          >
-            {profile.avatarEmoji || profile.avatarText}
-          </div>
+          {profile.avatarImage ? (
+            <img
+              src={profile.avatarImage}
+              alt={profile.name}
+              className="avatar-circle avatar-img"
+            />
+          ) : (
+            <div
+              className="avatar-circle"
+              style={{ background: profile.avatarBg }}
+            >
+              {profile.avatarEmoji || profile.avatarText}
+            </div>
+          )}
           <div className="mini-user-info">
             <strong>{profile.name}</strong>
             <span>{profile.handle}</span>

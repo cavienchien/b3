@@ -114,7 +114,6 @@ function YopeProfileSpace({ profile, onUpdateProfile }) {
         <div className="cosmic-planet planet-two" />
 
         <div className="hero-top-actions">
-          <span className="streak-pill">🔥 {profile.streak}</span>
           <button
             type="button"
             className="btn-ghost hero-edit-btn"
@@ -129,7 +128,11 @@ function YopeProfileSpace({ profile, onUpdateProfile }) {
             className="yope-main-avatar"
             style={{ background: profile.avatarBg }}
           >
-            <span>{profile.avatarEmoji || profile.avatarText}</span>
+            {profile.avatarImage ? (
+              <img src={profile.avatarImage} alt={profile.name} />
+            ) : (
+              <span>{profile.avatarEmoji || profile.avatarText}</span>
+            )}
           </div>
           <div className="status-speech-bubble">{profile.statusBubble}</div>
         </div>

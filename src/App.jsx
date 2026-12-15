@@ -12,9 +12,9 @@ import {
 } from "./data/mockSocialData";
 
 const STORAGE_KEYS = {
-  POSTS: "letters_social_posts_v1",
-  PROFILE: "letters_social_profile_v1",
-  CHATS: "letters_social_chats_v1",
+  POSTS: "letters_social_posts_v2",
+  PROFILE: "letters_social_profile_v2",
+  CHATS: "letters_social_chats_v2",
 };
 
 // Đọc dữ liệu từ localStorage, nếu chưa có thì dùng dữ liệu mẫu
@@ -47,6 +47,7 @@ function getCurrentTime() {
 function App() {
   const [activeTab, setActiveTab] = useState("feed");
   const [showFeed, setShowFeed] = useState(true);
+  const [showChat, setShowChat] = useState(false);
   const [activeFriendId, setActiveFriendId] = useState(CLASS_FRIENDS[0].id);
 
   const [posts, setPosts] = useState(() =>
@@ -84,6 +85,7 @@ function App() {
       authorId: "",
       author: profile.name,
       avatarText: profile.avatarEmoji || profile.avatarText,
+      avatarImage: profile.avatarImage || "",
       avatarBg: profile.avatarBg,
       time: getCurrentTime(),
       content: content || "Chia sẻ một khoảnh khắc mới ✨",
@@ -173,11 +175,35 @@ function App() {
     );
   }
 
-  // Chọn bạn bè để mở nhanh cuộc trò chuyện
+  // Chọn bạn bè để mở khung trò chuyện
   function handleSelectFriend(friendId) {
     setActiveFriendId(friendId);
+    setShowChat(true);
     if (window.innerWidth <= 980) {
       setActiveTab("chat");
+    }
+  }
+
+  // Bật / tắt khung tin nhắn khi bấm nút Tin nhắn ở thanh điều hướng
+  function handleToggleChat() {
+    if (window.innerWidth <= 980) {
+      if (activeTab === "chat") {
+        setActiveTab("feed");
+        setShowChat(false);
+      } else {
+        setActiveTab("chat");
+        setShowChat(true);
+      }
+    } else {
+      setShowChat((prev) => !prev);
+    }
+  }
+
+  // Đóng khung tin nhắn
+  function handleCloseChat() {
+    setShowChat(false);
+    if (activeTab === "chat") {
+      setActiveTab("feed");
     }
   }
 
@@ -213,6 +239,10 @@ function App() {
       ...prev,
       [activeFriendId]: [...(prev[activeFriendId] || []), sharedMsg],
     }));
+    setShowChat(true);
+    if (window.innerWidth <= 980) {
+      setActiveTab("chat");
+    }
   }
 
   // Thả cảm xúc nhanh vào tin nhắn (nhấp lại cùng cảm xúc sẽ gỡ bỏ)
@@ -242,17 +272,19 @@ function App() {
   }
 
   return (
-    <div className="app-layout">
+    <div className={`app-layout ${showChat ? "with-chat" : ""}`}>
       {/* Cột 1: Thanh điều hướng */}
       <SidebarNav
         activeTab={activeTab}
+        showChat={showChat}
         onChangeTab={setActiveTab}
+        onToggleChat={handleToggleChat}
         postCount={posts.length}
         profile={profile}
         onResetData={handleResetData}
       />
 
-      {/* Cột 2: Nội dung chính (Bảng tin hoặc Không gian Yope) */}
+      {/* Cột 2: Nội dung chính (Bảng tin hoặc Trang cá nhân) */}
       <main
         className={`center-column ${
           activeTab === "chat" ? "hide-on-mobile" : ""
@@ -278,21 +310,24 @@ function App() {
         )}
       </main>
 
-      {/* Cột 3: Nhắn tin trực tiếp */}
-      <div
-        className={`right-column ${
-          activeTab === "chat" ? "show-on-mobile" : ""
-        }`}
-      >
-        <DirectMessagePanel
-          friends={CLASS_FRIENDS}
-          activeFriendId={activeFriendId}
-          conversations={conversations}
-          onSelectFriend={setActiveFriendId}
-          onSendMessage={handleSendMessage}
-          onReactMessage={handleReactMessage}
-        />
-      </div>
+      {/* Cột 3: Nhắn tin trực tiếp (chỉ hiện khi người dùng bấm Nhắn tin / Tin nhắn) */}
+      {showChat && (
+        <div
+          className={`right-column ${
+            activeTab === "chat" ? "show-on-mobile" : ""
+          }`}
+        >
+          <DirectMessagePanel
+            friends={CLASS_FRIENDS}
+            activeFriendId={activeFriendId}
+            conversations={conversations}
+            onSelectFriend={setActiveFriendId}
+            onSendMessage={handleSendMessage}
+            onReactMessage={handleReactMessage}
+            onClose={handleCloseChat}
+          />
+        </div>
+      )}
     </div>
   );
 }

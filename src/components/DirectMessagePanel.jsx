@@ -9,6 +9,7 @@ function DirectMessagePanel({
   onSelectFriend,
   onSendMessage,
   onReactMessage,
+  onClose,
 }) {
   const [text, setText] = useState("");
   const [activeMsgId, setActiveMsgId] = useState(null);
@@ -32,7 +33,17 @@ function DirectMessagePanel({
   return (
     <aside className="dm-panel panel-card">
       <div className="dm-header">
-        <h3 className="section-title">Tin nhắn trực tiếp</h3>
+        <div className="dm-header-top">
+          <h3 className="section-title">Tin nhắn trực tiếp</h3>
+          <button
+            type="button"
+            className="btn-mini dm-close-btn"
+            onClick={onClose}
+            title="Đóng khung tin nhắn"
+          >
+            ✕ Đóng
+          </button>
+        </div>
         <span className="dm-hint">Nhấp vào tin nhắn để thả cảm xúc</span>
       </div>
 

@@ -1,4 +1,14 @@
-// Dữ liệu mẫu khởi tạo cho Letters Social (không cần ảnh mạng, chạy hoàn toàn offline)
+// Dữ liệu mẫu khởi tạo cho MXH kèm bộ hình ảnh AI tích hợp sẵn trong dự án
+import post1Img from "../assets/images/post1.jpg";
+import post2Img from "../assets/images/post2.jpg";
+import post3Img from "../assets/images/post3.jpg";
+import post4Img from "../assets/images/post4.jpg";
+import post5Img from "../assets/images/post5.jpg";
+import avatarChauImg from "../assets/images/avatar-chau.jpg";
+import wall1Img from "../assets/images/wall1.jpg";
+import wall2Img from "../assets/images/wall2.jpg";
+import wall3Img from "../assets/images/wall3.jpg";
+import wall4Img from "../assets/images/wall4.jpg";
 
 export const CLASS_FRIENDS = [
   {
@@ -41,6 +51,16 @@ export const CLASS_FRIENDS = [
     status: "Thích màu hồng",
     online: true,
   },
+  {
+    id: "gia-huy",
+    name: "Võ Gia Huy",
+    shortName: "Gia Huy",
+    handle: "@giahuy",
+    avatarText: "GH",
+    avatarBg: "linear-gradient(135deg, #10b981, #0ea5e9)",
+    status: "Đang học nhóm ở sân trường",
+    online: true,
+  },
 ];
 
 export const INITIAL_POSTS = [
@@ -54,7 +74,7 @@ export const INITIAL_POSTS = [
     content: "Hôm nay bắt đầu học React!",
     likes: 4,
     liked: false,
-    image: "",
+    image: post1Img,
     cardBg: "linear-gradient(135deg, #1d4ed8, #7c3aed)",
     cardEmoji: "⚛️",
     cardLabel: "Day 1 với React + Vite",
@@ -85,7 +105,7 @@ export const INITIAL_POSTS = [
     content: "Mình vừa tạo Component đầu tiên.",
     likes: 7,
     liked: false,
-    image: "",
+    image: post2Img,
     cardBg: "linear-gradient(135deg, #0f766e, #0284c7)",
     cardEmoji: "🧩",
     cardLabel: "First Component Done",
@@ -109,7 +129,7 @@ export const INITIAL_POSTS = [
     content: "Props giúp tái sử dụng giao diện.",
     likes: 2,
     liked: false,
-    image: "",
+    image: post3Img,
     cardBg: "linear-gradient(135deg, #b45309, #be123c)",
     cardEmoji: "📦",
     cardLabel: "Reusable UI with Props",
@@ -125,7 +145,7 @@ export const INITIAL_POSTS = [
     content: "State thay đổi, giao diện cập nhật.",
     likes: 9,
     liked: false,
-    image: "",
+    image: post4Img,
     cardBg: "linear-gradient(135deg, #be185d, #6d28d9)",
     cardEmoji: "✨",
     cardLabel: "React State Magic",
@@ -139,6 +159,30 @@ export const INITIAL_POSTS = [
       },
     ],
   },
+  {
+    id: 5,
+    authorId: "gia-huy",
+    author: "Võ Gia Huy",
+    avatarText: "GH",
+    avatarBg: "linear-gradient(135deg, #10b981, #0ea5e9)",
+    time: "13:45",
+    content: "Cùng xây dựng MXH Mini với cả lớp nào!",
+    likes: 3,
+    liked: false,
+    image: post5Img,
+    cardBg: "linear-gradient(135deg, #059669, #0284c7)",
+    cardEmoji: "🚀",
+    cardLabel: "Teamwork Lớp Ứng dụng Web",
+    comments: [
+      {
+        id: 104,
+        author: "Phạm Thu Hà",
+        time: "13:50",
+        text: "Giao diện sáng đẹp quá luôn!",
+        replies: [],
+      },
+    ],
+  },
 ];
 
 export const INITIAL_PROFILE = {
@@ -146,8 +190,8 @@ export const INITIAL_PROFILE = {
   handle: "@chaungocminhthu",
   avatarText: "C",
   avatarEmoji: "🌙",
+  avatarImage: avatarChauImg,
   avatarBg: "linear-gradient(135deg, #ff4fa3, #7c3aed)",
-  streak: 18,
   statusBubble: "hello i'm here",
   bios: ["đi ngủ", "cần đi ngủ", "rất thiếu ngủ"],
   interests: [
@@ -191,7 +235,7 @@ export const INITIAL_PROFILE = {
       borderType: "neon",
       bg: "linear-gradient(135deg, #1e1b4b, #4f46e5)",
       emoji: "🧋",
-      image: "",
+      image: wall1Img,
     },
     {
       id: "wall-2",
@@ -201,7 +245,7 @@ export const INITIAL_PROFILE = {
       borderType: "white",
       bg: "linear-gradient(135deg, #312e81, #9333ea)",
       emoji: "🛌",
-      image: "",
+      image: wall2Img,
     },
     {
       id: "wall-3",
@@ -211,7 +255,7 @@ export const INITIAL_PROFILE = {
       borderType: "white",
       bg: "linear-gradient(135deg, #0f172a, #0ea5e9)",
       emoji: "🎧",
-      image: "",
+      image: wall3Img,
     },
     {
       id: "wall-4",
@@ -221,7 +265,7 @@ export const INITIAL_PROFILE = {
       borderType: "neon",
       bg: "linear-gradient(135deg, #4c1d95, #ec4899)",
       emoji: "💻",
-      image: "",
+      image: wall4Img,
     },
   ],
 };
@@ -238,7 +282,7 @@ export const INITIAL_CONVERSATIONS = {
     {
       id: "m2",
       sender: "me",
-      text: "Mình đang dựng giao diện Letters Social nè!",
+      text: "Mình đang dựng giao diện MXH nè!",
       time: "08:37",
       reaction: "❤️",
     },
@@ -268,6 +312,15 @@ export const INITIAL_CONVERSATIONS = {
       text: "MY WALL màu hồng nhìn đúng vibe Yope luôn á!",
       time: "11:25",
       reaction: "😂",
+    },
+  ],
+  "gia-huy": [
+    {
+      id: "m6",
+      sender: "them",
+      text: "Tụi mình ngồi sân trường làm bài nhóm nè, Châu ra không?",
+      time: "13:48",
+      reaction: "",
     },
   ],
 };
