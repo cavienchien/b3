@@ -1,192 +1,13 @@
-import { useState } from "react";
-
-const INTEREST_GRADIENTS = [
-  "linear-gradient(135deg, #ec4899, #8b5cf6)",
-  "linear-gradient(135deg, #06b6d4, #2563eb)",
-  "linear-gradient(135deg, #f59e0b, #ef4444)",
-  "linear-gradient(135deg, #10b981, #0ea5e9)",
-];
+// Trang cá nhân phong cách Yope (giữ nguyên giao diện trưng bày, khóa các chức năng chỉnh sửa/tải ảnh ngoài Buổi 5)
 
 const WALL_THEMES = [
-  {
-    id: "pink",
-    label: "Hồng Yope",
-    swatch: "#ff4fa3",
-    bg: "linear-gradient(155deg, #ff4fa3 0%, #ec4899 55%, #db2777 100%)",
-  },
-  {
-    id: "violet",
-    label: "Tím Vũ Trụ",
-    swatch: "#8b5cf6",
-    bg: "linear-gradient(155deg, #8b5cf6 0%, #6366f1 55%, #4338ca 100%)",
-  },
-  {
-    id: "ocean",
-    label: "Xanh Pastel",
-    swatch: "#06b6d4",
-    bg: "linear-gradient(155deg, #22d3ee 0%, #0ea5e9 55%, #2563eb 100%)",
-  },
-  {
-    id: "sunset",
-    label: "Hoàng Hôn",
-    swatch: "#f97316",
-    bg: "linear-gradient(155deg, #fb7185 0%, #f97316 55%, #ea580c 100%)",
-  },
+  { id: "pink", swatch: "#ff4fa3" },
+  { id: "violet", swatch: "#8b5cf6" },
+  { id: "ocean", swatch: "#06b6d4" },
+  { id: "sunset", swatch: "#f97316" },
 ];
 
-const WALL_STICKERS = ["", "✨", "🦋", "🎀", "💖", "🔥"];
-
-function YopeProfileSpace({
-  profile,
-  savedPosts,
-  onUpdateProfile,
-  onToggleSavePost,
-}) {
-  // State cho khung "Tuỳ chỉnh hồ sơ"
-  const [isEditing, setIsEditing] = useState(false);
-  const [nameInput, setNameInput] = useState(profile.name);
-  const [statusInput, setStatusInput] = useState(profile.statusBubble);
-  const [biosText, setBiosText] = useState(profile.bios.join("\n"));
-
-  // State cho ô "+ Thêm sở thích"
-  const [showAddInterest, setShowAddInterest] = useState(false);
-  const [interestName, setInterestName] = useState("");
-  const [interestEmoji, setInterestEmoji] = useState("⭐");
-
-  // State cho phần "MY WALL" & tab "Bài đã lưu"
-  const [profileTab, setProfileTab] = useState("wall"); // "wall" | "saved"
-  const [wallCaption, setWallCaption] = useState("");
-  const [viewAllWall, setViewAllWall] = useState(false);
-  const [lightboxPhoto, setLightboxPhoto] = useState(null);
-
-  const currentWallTheme =
-    WALL_THEMES.find((t) => t.id === (profile.wallTheme || "pink")) ||
-    WALL_THEMES[0];
-
-  // Mở khung chỉnh sửa hồ sơ
-  function handleStartEdit() {
-    setNameInput(profile.name);
-    setStatusInput(profile.statusBubble);
-    setBiosText(profile.bios.join("\n"));
-    setIsEditing(true);
-  }
-
-  // Lưu thông tin hồ sơ sau khi chỉnh sửa
-  function handleSaveProfile(e) {
-    e.preventDefault();
-    const cleanedBios = biosText
-      .split("\n")
-      .map((line) => line.trim())
-      .filter(Boolean);
-
-    onUpdateProfile({
-      ...profile,
-      name: nameInput.trim() || profile.name,
-      statusBubble: statusInput.trim() || "hello i'm here",
-      bios: cleanedBios.length > 0 ? cleanedBios : ["đi ngủ"],
-    });
-    setIsEditing(false);
-  }
-
-  // Đổi ảnh đại diện từ máy tính (lưu Base64)
-  function handleChangeAvatar(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      onUpdateProfile({
-        ...profile,
-        avatarImage: reader.result,
-      });
-    };
-    reader.readAsDataURL(file);
-    e.target.value = "";
-  }
-
-  // Đổi màu chủ đề MY WALL
-  function handleSelectWallTheme(themeId) {
-    onUpdateProfile({
-      ...profile,
-      wallTheme: themeId,
-    });
-  }
-
-  // Thêm một sở thích mới vào lưới vòng tròn
-  function handleAddInterest(e) {
-    e.preventDefault();
-    if (!interestName.trim()) return;
-
-    const nextBg =
-      INTEREST_GRADIENTS[profile.interests.length % INTEREST_GRADIENTS.length];
-    const newItem = {
-      id: `int-${Date.now()}`,
-      name: interestName.trim(),
-      emoji: interestEmoji.trim() || "⭐",
-      bg: nextBg,
-    };
-
-    onUpdateProfile({
-      ...profile,
-      interests: [...profile.interests, newItem],
-    });
-    setInterestName("");
-    setInterestEmoji("⭐");
-    setShowAddInterest(false);
-  }
-
-  // Tải ảnh mới từ thiết bị lên tường kỷ niệm MY WALL (lưu Base64)
-  function handleUploadWallPhoto(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const count = profile.wallPhotos.length;
-      const angles = [-4, 3, -2, 4, -3, 2];
-      const today = new Date();
-      const dateStr = `${String(today.getDate()).padStart(2, "0")}/${String(
-        today.getMonth() + 1
-      ).padStart(2, "0")}`;
-
-      const newPhoto = {
-        id: `wall-${Date.now()}`,
-        caption: wallCaption.trim() || "Khoảnh khắc mới",
-        date: dateStr,
-        rotate: angles[count % angles.length],
-        borderType: count % 2 === 0 ? "neon" : "white",
-        bg: "linear-gradient(135deg, #312e81, #ec4899)",
-        emoji: "📸",
-        sticker: "✨",
-        image: reader.result,
-      };
-
-      onUpdateProfile({
-        ...profile,
-        wallPhotos: [newPhoto, ...profile.wallPhotos],
-      });
-      setWallCaption("");
-    };
-    reader.readAsDataURL(file);
-    e.target.value = "";
-  }
-
-  // Đổi sticker trang trí góc ảnh MY WALL
-  function handleCycleSticker(photoId) {
-    const updatedPhotos = profile.wallPhotos.map((photo) => {
-      if (photo.id !== photoId) return photo;
-      const idx = WALL_STICKERS.indexOf(photo.sticker || "");
-      const nextSticker = WALL_STICKERS[(idx + 1) % WALL_STICKERS.length];
-      return { ...photo, sticker: nextSticker };
-    });
-    onUpdateProfile({ ...profile, wallPhotos: updatedPhotos });
-  }
-
-  // Xóa một ảnh khỏi MY WALL
-  function handleDeleteWallPhoto(photoId) {
-    const updatedPhotos = profile.wallPhotos.filter((p) => p.id !== photoId);
-    onUpdateProfile({ ...profile, wallPhotos: updatedPhotos });
-  }
-
+function YopeProfileSpace({ profile }) {
   return (
     <section className="yope-space">
       {/* 1. COSMIC HERO SECTION */}
@@ -197,10 +18,11 @@ function YopeProfileSpace({
         <div className="hero-top-actions">
           <button
             type="button"
-            className="btn-ghost hero-edit-btn"
-            onClick={() => (isEditing ? setIsEditing(false) : handleStartEdit())}
+            className="btn-ghost hero-edit-btn ui-locked"
+            disabled
+            title="Chỉ hiển thị giao diện ở Buổi 5"
           >
-            {isEditing ? "Đóng chỉnh sửa" : "✏️ Tuỳ chỉnh hồ sơ"}
+            ✏️ Tuỳ chỉnh hồ sơ
           </button>
         </div>
 
@@ -216,19 +38,12 @@ function YopeProfileSpace({
             )}
           </div>
 
-          {/* Nút bấm đổi ảnh đại diện từ máy tính */}
-          <label
-            className="avatar-upload-badge"
-            title="Đổi ảnh đại diện từ máy tính"
+          <span
+            className="avatar-upload-badge ui-locked"
+            title="Chỉ hiển thị giao diện ở Buổi 5"
           >
             📷
-            <input
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={handleChangeAvatar}
-            />
-          </label>
+          </span>
 
           <div className="status-speech-bubble">{profile.statusBubble}</div>
         </div>
@@ -236,7 +51,6 @@ function YopeProfileSpace({
         <div className="neon-name-tag">{profile.name}</div>
         <p className="yope-handle">{profile.handle}</p>
 
-        {/* Thanh thống kê nhanh trên hồ sơ */}
         <div className="hero-stats-bar">
           <div>
             <strong>{profile.wallPhotos.length}</strong>
@@ -247,43 +61,10 @@ function YopeProfileSpace({
             <span>Sở thích</span>
           </div>
           <div>
-            <strong>{savedPosts.length}</strong>
-            <span>Bài đã lưu</span>
+            <strong>5</strong>
+            <span>Bài viết lớp</span>
           </div>
         </div>
-
-        {/* Form chỉnh sửa nhanh ngay trên giao diện */}
-        {isEditing && (
-          <form className="yope-edit-form" onSubmit={handleSaveProfile}>
-            <div className="edit-field">
-              <label>Tên hiển thị</label>
-              <input
-                type="text"
-                value={nameInput}
-                onChange={(e) => setNameInput(e.target.value)}
-              />
-            </div>
-            <div className="edit-field">
-              <label>Bong bóng trạng thái</label>
-              <input
-                type="text"
-                value={statusInput}
-                onChange={(e) => setStatusInput(e.target.value)}
-              />
-            </div>
-            <div className="edit-field">
-              <label>Danh sách tự bạch (mỗi dòng 1 câu)</label>
-              <textarea
-                rows={3}
-                value={biosText}
-                onChange={(e) => setBiosText(e.target.value)}
-              />
-            </div>
-            <button type="submit" className="btn-primary">
-              Lưu thay đổi
-            </button>
-          </form>
-        )}
       </div>
 
       {/* 2. PHẦN TỰ BẠCH & SỞ THÍCH (2 CỘT) */}
@@ -316,256 +97,101 @@ function YopeProfileSpace({
 
             <button
               type="button"
-              className="interest-item add-interest-trigger"
-              onClick={() => setShowAddInterest((prev) => !prev)}
+              className="interest-item add-interest-trigger ui-locked"
+              disabled
+              title="Chỉ hiển thị giao diện ở Buổi 5"
             >
               <div className="interest-avatar add-circle">+</div>
               <span>Thêm sở thích</span>
             </button>
           </div>
-
-          {showAddInterest && (
-            <form className="add-interest-form" onSubmit={handleAddInterest}>
-              <input
-                type="text"
-                className="emoji-input"
-                maxLength={2}
-                value={interestEmoji}
-                onChange={(e) => setInterestEmoji(e.target.value)}
-                title="Biểu tượng"
-              />
-              <input
-                type="text"
-                placeholder="Tên sở thích / idol..."
-                value={interestName}
-                onChange={(e) => setInterestName(e.target.value)}
-              />
-              <button type="submit" className="btn-mini">
-                Thêm
-              </button>
-            </form>
-          )}
         </div>
       </div>
 
-      {/* Thanh chuyển tab: MY WALL / Bài viết đã lưu */}
-      <div className="profile-sub-tabs">
-        <button
-          type="button"
-          className={`sub-tab-btn ${profileTab === "wall" ? "active" : ""}`}
-          onClick={() => setProfileTab("wall")}
-        >
-          🖼️ Tường kỷ niệm MY WALL
-        </button>
-        <button
-          type="button"
-          className={`sub-tab-btn ${profileTab === "saved" ? "active" : ""}`}
-          onClick={() => setProfileTab("saved")}
-        >
-          🔖 Bài viết đã lưu ({savedPosts.length})
-        </button>
-      </div>
+      {/* 3. TƯỜNG KỶ NIỆM "MY WALL" */}
+      <div className="my-wall-section">
+        <div className="wall-top-strip">
+          <div className="wall-privacy-strip">🔒 khu vực chỉ bạn bè thấy</div>
 
-      {/* 3A. TƯỜNG KỶ NIỆM "MY WALL" */}
-      {profileTab === "wall" ? (
-        <div
-          className="my-wall-section"
-          style={{ background: currentWallTheme.bg }}
-        >
-          <div className="wall-top-strip">
-            <div className="wall-privacy-strip">🔒 khu vực chỉ bạn bè thấy</div>
-
-            {/* Bộ chọn 4 tông màu nền MY WALL */}
-            <div className="wall-theme-picker" title="Đổi màu nền MY WALL">
-              {WALL_THEMES.map((theme) => (
-                <button
-                  key={theme.id}
-                  type="button"
-                  className={`theme-dot ${
-                    currentWallTheme.id === theme.id ? "active" : ""
-                  }`}
-                  style={{ background: theme.swatch }}
-                  title={theme.label}
-                  onClick={() => handleSelectWallTheme(theme.id)}
-                />
-              ))}
-            </div>
-          </div>
-
-          <div className="wall-pin-bar">
-            📌 tóm tắt: góc lưu giữ kỷ niệm, ảnh dìm và những ngày thiếu ngủ của{" "}
-            {profile.name}
-          </div>
-
-          <div className="wall-header-row">
-            <h2 className="wall-art-title">MY WALL</h2>
-            <button
-              type="button"
-              className="wall-view-all-btn"
-              onClick={() => setViewAllWall((prev) => !prev)}
-            >
-              {viewAllWall
-                ? "kiểu cắt dán nghiêng"
-                : `xem tất cả ảnh (${profile.wallPhotos.length}) >`}
-            </button>
-          </div>
-
-          {/* Thanh tải thêm ảnh mới lên MY WALL */}
-          <div className="wall-upload-bar">
-            <input
-              type="text"
-              placeholder="Nhập chú thích ngắn trước khi tải ảnh..."
-              value={wallCaption}
-              onChange={(e) => setWallCaption(e.target.value)}
-            />
-            <label className="wall-upload-btn">
-              + Tải ảnh lên tường
-              <input
-                type="file"
-                accept="image/*"
-                hidden
-                onChange={handleUploadWallPhoto}
-              />
-            </label>
-          </div>
-
-          {/* Bố cục cắt dán tự do (Scrapbook / Collage) */}
-          <div
-            className={`scrapbook-grid ${viewAllWall ? "straight-grid" : ""}`}
-          >
-            {profile.wallPhotos.map((photo) => (
-              <div
-                key={photo.id}
-                className={`scrapbook-card ${
-                  photo.borderType === "neon" ? "border-neon" : "border-white"
+          <div className="wall-theme-picker" title="Giao diện mẫu">
+            {WALL_THEMES.map((theme) => (
+              <button
+                key={theme.id}
+                type="button"
+                className={`theme-dot ui-locked ${
+                  theme.id === "pink" ? "active" : ""
                 }`}
-                style={{
-                  transform: viewAllWall ? "none" : `rotate(${photo.rotate}deg)`,
-                }}
-              >
-                {photo.sticker && (
-                  <span className="wall-sticker-badge">{photo.sticker}</span>
-                )}
-
-                <div
-                  className="scrapbook-media"
-                  onClick={() => setLightboxPhoto(photo)}
-                  title="Bấm để phóng to ảnh"
-                >
-                  {photo.image ? (
-                    <img src={photo.image} alt={photo.caption} />
-                  ) : (
-                    <div
-                      className="scrapbook-placeholder"
-                      style={{ background: photo.bg }}
-                    >
-                      <span>{photo.emoji || "✨"}</span>
-                    </div>
-                  )}
-                </div>
-
-                <div className="scrapbook-meta">
-                  <div>
-                    <strong>{photo.caption}</strong>
-                    <span className="wall-date"> · {photo.date}</span>
-                  </div>
-                  <div className="wall-card-tools">
-                    <button
-                      type="button"
-                      className="wall-tool-btn"
-                      title="Đổi sticker trang trí"
-                      onClick={() => handleCycleSticker(photo.id)}
-                    >
-                      ✨
-                    </button>
-                    <button
-                      type="button"
-                      className="wall-tool-btn"
-                      title="Xóa ảnh này"
-                      onClick={() => handleDeleteWallPhoto(photo.id)}
-                    >
-                      🗑️
-                    </button>
-                  </div>
-                </div>
-              </div>
+                style={{ background: theme.swatch }}
+                disabled
+              />
             ))}
           </div>
         </div>
-      ) : (
-        /* 3B. DANH SÁCH BÀI VIẾT ĐÃ LƯU */
-        <div className="panel-card saved-posts-box">
-          <h3 className="sub-heading">🔖 Bộ sưu tập bài viết đã lưu</h3>
-          {savedPosts.length === 0 ? (
-            <p className="empty-saved-text">
-              Chưa có bài viết nào được lưu. Hãy bấm nút <strong>🔖 Lưu</strong>{" "}
-              ở Bảng tin để lưu lại những bài hay nhé!
-            </p>
-          ) : (
-            <div className="saved-posts-list">
-              {savedPosts.map((post) => (
-                <div key={post.id} className="saved-post-item">
-                  {post.image && (
-                    <img
-                      src={post.image}
-                      alt={post.content}
-                      className="saved-post-thumb"
-                    />
-                  )}
-                  <div className="saved-post-info">
-                    <strong>
-                      {post.author} <span>· {post.time}</span>
-                    </strong>
-                    <p>{post.content}</p>
-                  </div>
-                  <button
-                    type="button"
-                    className="btn-mini"
-                    onClick={() => onToggleSavePost(post.id)}
-                  >
-                    Bỏ lưu
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
 
-      {/* Lightbox phóng to ảnh MY WALL */}
-      {lightboxPhoto && (
-        <div
-          className="lightbox-overlay"
-          onClick={() => setLightboxPhoto(null)}
-        >
-          <div
-            className="lightbox-content"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              className="lightbox-close"
-              onClick={() => setLightboxPhoto(null)}
-            >
-              ✕
-            </button>
-            {lightboxPhoto.image ? (
-              <img src={lightboxPhoto.image} alt={lightboxPhoto.caption} />
-            ) : (
-              <div
-                className="lightbox-fallback"
-                style={{ background: lightboxPhoto.bg }}
-              >
-                {lightboxPhoto.emoji}
-              </div>
-            )}
-            <div className="lightbox-caption">
-              <strong>{lightboxPhoto.caption}</strong>
-              <span>{lightboxPhoto.date}</span>
-            </div>
-          </div>
+        <div className="wall-pin-bar">
+          📌 tóm tắt: góc lưu giữ kỷ niệm, ảnh dìm và những ngày thiếu ngủ của{" "}
+          {profile.name}
         </div>
-      )}
+
+        <div className="wall-header-row">
+          <h2 className="wall-art-title">MY WALL</h2>
+          <button
+            type="button"
+            className="wall-view-all-btn ui-locked"
+            disabled
+          >
+            xem tất cả ảnh ({profile.wallPhotos.length}) &gt;
+          </button>
+        </div>
+
+        <div className="wall-upload-bar">
+          <input
+            type="text"
+            placeholder="Nhập chú thích ngắn... (mở ở buổi sau)"
+            disabled
+            className="ui-locked"
+          />
+          <button type="button" className="wall-upload-btn ui-locked" disabled>
+            + Tải ảnh lên tường
+          </button>
+        </div>
+
+        <div className="scrapbook-grid">
+          {profile.wallPhotos.map((photo) => (
+            <div
+              key={photo.id}
+              className={`scrapbook-card ${
+                photo.borderType === "neon" ? "border-neon" : "border-white"
+              }`}
+              style={{ transform: `rotate(${photo.rotate}deg)` }}
+            >
+              {photo.sticker && (
+                <span className="wall-sticker-badge">{photo.sticker}</span>
+              )}
+
+              <div className="scrapbook-media">
+                {photo.image ? (
+                  <img src={photo.image} alt={photo.caption} />
+                ) : (
+                  <div
+                    className="scrapbook-placeholder"
+                    style={{ background: photo.bg }}
+                  >
+                    <span>{photo.emoji || "✨"}</span>
+                  </div>
+                )}
+              </div>
+
+              <div className="scrapbook-meta">
+                <div>
+                  <strong>{photo.caption}</strong>
+                  <span className="wall-date"> · {photo.date}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

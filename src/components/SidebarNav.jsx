@@ -1,12 +1,6 @@
 // Thanh điều hướng bên trái (trên điện thoại thu gọn thành thanh nổi ở đáy màn hình kiểu Yope)
 
-function SidebarNav({
-  activeTab,
-  onChangeTab,
-  postCount,
-  profile,
-  onResetData,
-}) {
+function SidebarNav({ activeTab, onChangeTab, postCount, profile }) {
   return (
     <aside className="sidebar-nav">
       <div className="brand-box">
@@ -75,14 +69,7 @@ function SidebarNav({
           </div>
         </div>
 
-        <button
-          type="button"
-          className="reset-btn"
-          onClick={onResetData}
-          title="Khôi phục lại dữ liệu mẫu ban đầu"
-        >
-          ↺ Đặt lại dữ liệu mẫu
-        </button>
+        <footer className="sidebar-copy">© 2026 | MXH Mini</footer>
       </div>
     </aside>
   );

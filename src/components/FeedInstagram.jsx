@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-// Danh sách 5 cảm xúc kiểu Facebook
+// Danh sách 5 cảm xúc kiểu Facebook (bấm mỗi lần đều tăng lượt thích +1 đúng yêu cầu kiểm thử Buổi 5)
 const REACTIONS = [
   { id: "like", emoji: "👍", label: "Thích", color: "#2563eb" },
   { id: "love", emoji: "❤️", label: "Yêu thích", color: "#e11d48" },
@@ -9,439 +9,282 @@ const REACTIONS = [
   { id: "sad", emoji: "😢", label: "Buồn", color: "#0284c7" },
 ];
 
-// Chuyển file ảnh sang chuỗi Base64 để lưu được vào localStorage
-function readFileAsBase64(file, callback) {
-  const reader = new FileReader();
-  reader.onload = () => callback(reader.result);
-  reader.readAsDataURL(file);
-}
+// Component PostCard (bám sát Bước 5 Buổi 5: nhận post + onLike qua Props và log khi render)
+function PostCard({ post, onLike }) {
+  console.log("Render PostCard:", post.id);
+  const [heartAnim, setHeartAnim] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
 
-function FeedInstagram({
-  posts,
-  totalCount,
-  activeFilterLabel,
-  onClearFilter,
-  showFeed,
-  onToggleFeed,
-  onAddPost,
-  onReactPost,
-  onDoubleLike,
-  onToggleSavePost,
-  onAddComment,
-  onAddReply,
-}) {
-  const [newContent, setNewContent] = useState("");
-  const [newImage, setNewImage] = useState("");
-  const [commentInputs, setCommentInputs] = useState({});
-  const [replyingTo, setReplyingTo] = useState(null);
-  const [replyText, setReplyText] = useState("");
-  const [heartAnimId, setHeartAnimId] = useState(null);
-  const [copiedPostId, setCopiedPostId] = useState(null);
-  const [openPickerPostId, setOpenPickerPostId] = useState(null);
+  const currentReaction = REACTIONS.find((r) => r.id === post.myReaction);
+  const reactionEmojis =
+    post.reactionSummary && post.reactionSummary.length > 0
+      ? post.reactionSummary
+      : ["👍", "❤️"];
 
-  // Chọn ảnh từ máy tính khi đăng bài mới
-  function handlePickImage(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    readFileAsBase64(file, (base64) => setNewImage(base64));
-    e.target.value = "";
+  const totalComments = post.comments.reduce(
+    (sum, cmt) => sum + 1 + (cmt.replies ? cmt.replies.length : 0),
+    0
+  );
+
+  function handleDoubleClick() {
+    onLike(post.id, "love");
+    setHeartAnim(true);
+    setTimeout(() => setHeartAnim(false), 650);
   }
 
-  // Xử lý đăng bài viết mới
-  function handleCreatePost(e) {
-    e.preventDefault();
-    if (!newContent.trim() && !newImage) return;
-
-    onAddPost(newContent.trim(), newImage);
-    setNewContent("");
-    setNewImage("");
-  }
-
-  // Xử lý nhấp đúp vào ảnh để thả tim nhanh
-  function handleImageDoubleClick(postId) {
-    onDoubleLike(postId);
-    setHeartAnimId(postId);
-    setTimeout(() => setHeartAnimId(null), 650);
-  }
-
-  // Xử lý chọn một cảm xúc trong 5 cảm xúc kiểu Facebook
-  function handleSelectReaction(postId, reactionId) {
-    onReactPost(postId, reactionId);
-    setOpenPickerPostId(null);
-  }
-
-  // Xử lý gửi bình luận cho từng bài viết
-  function handleCommentSubmit(e, postId) {
-    e.preventDefault();
-    const text = (commentInputs[postId] || "").trim();
-    if (!text) return;
-
-    onAddComment(postId, text);
-    setCommentInputs((prev) => ({ ...prev, [postId]: "" }));
-  }
-
-  // Xử lý gửi câu trả lời cho một bình luận (dạng cây Facebook)
-  function handleReplySubmit(e, postId, commentId) {
-    e.preventDefault();
-    if (!replyText.trim()) return;
-
-    onAddReply(postId, commentId, replyText.trim());
-    setReplyText("");
-    setReplyingTo(null);
-  }
-
-  // Đếm tổng số bình luận + trả lời của một bài viết
-  function countTotalComments(comments) {
-    return comments.reduce(
-      (sum, cmt) => sum + 1 + (cmt.replies ? cmt.replies.length : 0),
-      0
-    );
-  }
-
-  // Sao chép nhanh nội dung bài viết
-  function handleCopyPost(post) {
-    const copyText = `${post.author}: ${post.content}`;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(copyText).catch(() => {});
-    }
-    setCopiedPostId(post.id);
-    setTimeout(() => setCopiedPostId(null), 1500);
+  function handlePickReaction(reactionId) {
+    onLike(post.id, reactionId);
+    setPickerOpen(false);
   }
 
   return (
+    <article className="panel-card ig-post-card">
+      {/* Đầu bài viết */}
+      <div className="ig-post-header">
+        <div className="ig-author">
+          <div
+            className="avatar-circle"
+            style={{ background: post.avatarBg }}
+          >
+            {post.avatarText}
+          </div>
+          <div>
+            <strong>{post.author}</strong>
+            <span className="ig-time">{post.time}</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Nội dung bài viết */}
+      <p className="post-body-text">{post.content}</p>
+
+      {/* Ảnh bài viết bo góc (nhấp đúp để thả tim) */}
+      {post.image && (
+        <div
+          className="ig-media-box"
+          onDoubleClick={handleDoubleClick}
+          title="Nhấp đúp chuột vào ảnh để thích bài viết"
+        >
+          <img
+            src={post.image}
+            alt={post.content}
+            className="ig-post-img"
+          />
+          {heartAnim && <span className="double-click-heart">❤️</span>}
+        </div>
+      )}
+
+      {/* Thanh thống kê lượt thích & bình luận */}
+      <div className="fb-stats-row">
+        <span className="fb-react-summary">
+          <span className="fb-emoji-stack">
+            {reactionEmojis.slice(0, 3).map((em, idx) => (
+              <span key={idx}>{em}</span>
+            ))}
+          </span>
+          <span>{post.likes} lượt thích</span>
+        </span>
+        <span className="comment-count">{totalComments} bình luận</span>
+      </div>
+
+      {/* Thanh nút tương tác: Nút Thích hoạt động thật (tăng +1); nút Lưu & Sao chép chỉ trưng bày */}
+      <div className="ig-actions-row">
+        <div className="ig-left-actions">
+          <div
+            className={`fb-react-wrapper ${pickerOpen ? "open" : ""}`}
+            onMouseEnter={() => setPickerOpen(true)}
+            onMouseLeave={() => setPickerOpen(false)}
+          >
+            <div className="fb-reaction-dock">
+              {REACTIONS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`fb-react-option ${
+                    post.myReaction === item.id ? "picked" : ""
+                  }`}
+                  title={item.label}
+                  onClick={() => handlePickReaction(item.id)}
+                >
+                  <span>{item.emoji}</span>
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className={`action-btn ${currentReaction ? "reacted" : ""}`}
+              style={
+                currentReaction
+                  ? {
+                      color: currentReaction.color,
+                      borderColor: `${currentReaction.color}55`,
+                      background: `${currentReaction.color}12`,
+                    }
+                  : undefined
+              }
+              onClick={() =>
+                handlePickReaction(currentReaction ? currentReaction.id : "love")
+              }
+            >
+              {currentReaction
+                ? `${currentReaction.emoji} ${currentReaction.label}`
+                : "🤍 Thích"}
+            </button>
+          </div>
+
+          <button
+            type="button"
+            className="action-btn ui-locked"
+            disabled
+            title="Chức năng giao diện (chưa mở ở Buổi 5)"
+          >
+            🔖 Lưu
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className="btn-ghost ui-locked"
+          disabled
+          title="Chức năng giao diện (chưa mở ở Buổi 5)"
+        >
+          📋 Sao chép
+        </button>
+      </div>
+
+      {/* Hiển thị cây bình luận mẫu kiểu Facebook (chỉ trưng bày giao diện, không cho thao tác) */}
+      {post.comments.length > 0 && (
+        <div className="fb-comment-tree">
+          {post.comments.map((cmt) => {
+            const replies = cmt.replies || [];
+            return (
+              <div key={cmt.id} className="fb-comment-node">
+                <div className="fb-comment-row">
+                  <div className="fb-cmt-avatar">
+                    {cmt.author.slice(0, 1).toUpperCase()}
+                  </div>
+                  <div className="fb-cmt-body">
+                    <div className="fb-cmt-bubble">
+                      <strong>{cmt.author}</strong>
+                      <p>{cmt.text}</p>
+                    </div>
+                    <div className="fb-cmt-meta">
+                      {cmt.time && <span>{cmt.time}</span>}
+                      <button
+                        type="button"
+                        className="fb-reply-trigger ui-locked"
+                        disabled
+                        title="Chưa mở ở Buổi 5"
+                      >
+                        Trả lời
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {replies.length > 0 && (
+                  <div className="fb-replies-branch">
+                    {replies.map((rep) => (
+                      <div key={rep.id} className="fb-reply-item">
+                        <div className="fb-cmt-avatar sm">
+                          {rep.author.slice(0, 1).toUpperCase()}
+                        </div>
+                        <div className="fb-cmt-body">
+                          <div className="fb-cmt-bubble">
+                            <strong>{rep.author}</strong>
+                            <p>{rep.text}</p>
+                          </div>
+                          {rep.time && (
+                            <div className="fb-cmt-meta">
+                              <span>{rep.time}</span>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Ô nhập bình luận chỉ hiển thị giao diện (khóa ở Buổi 5) */}
+      <div className="ig-comment-form">
+        <input
+          type="text"
+          placeholder="Viết bình luận... (mở ở buổi sau)"
+          disabled
+          className="ui-locked"
+        />
+        <button type="button" className="btn-mini ui-locked" disabled>
+          Gửi
+        </button>
+      </div>
+    </article>
+  );
+}
+
+// Component NewsFeed thực thụ (bám sát Bước 6 Buổi 5: log render + useEffect setup/cleanup khi mount/unmount)
+function NewsFeedList({ posts, onLike }) {
+  console.log("Render NewsFeed");
+  useEffect(() => {
+    console.log("NewsFeed: effect setup");
+    return () => console.log("NewsFeed: effect cleanup");
+  }, []);
+
+  return (
+    <div className="post-list">
+      {posts.map((post) => (
+        <PostCard key={post.id} post={post} onLike={onLike} />
+      ))}
+    </div>
+  );
+}
+
+function FeedInstagram({ posts, showFeed, onToggleFeed, onLike }) {
+  return (
     <section className="feed-container">
-      {/* 1. Thanh tiêu đề: Bộ đếm tổng số bài viết + Nút Ẩn/Hiện bảng tin */}
+      {/* 1. Thanh tiêu đề: Bộ đếm tổng số bài viết + Nút Ẩn/Hiện bảng tin (hoạt động thật) */}
       <div className="panel-card feed-top-bar">
         <div>
-          <h2 className="section-title">Bảng tin lớp học</h2>
-          <p className="section-sub">Tổng cộng: {totalCount} bài viết</p>
+          <h2 className="section-title">Bảng tin ({posts.length} bài viết)</h2>
+          <p className="section-sub">Lớp Ứng dụng Web · Buổi 5</p>
         </div>
         <button type="button" className="btn-primary" onClick={onToggleFeed}>
           {showFeed ? "Ẩn bảng tin" : "Hiện bảng tin"}
         </button>
       </div>
 
-      {/* 2. Form đăng bài viết mới */}
-      <form className="panel-card create-post-form" onSubmit={handleCreatePost}>
+      {/* 2. Khung đăng bài chỉ hiển thị giao diện (khóa theo yêu cầu Buổi 5: chưa triển khai Form) */}
+      <div
+        className="panel-card create-post-form ui-locked-card"
+        title="Chưa triển khai Form đăng bài ở Buổi 5"
+      >
         <textarea
           rows={2}
-          placeholder="Châu ơi, hôm nay bạn muốn chia sẻ điều gì với lớp?"
-          value={newContent}
-          onChange={(e) => setNewContent(e.target.value)}
+          placeholder="Châu ơi, hôm nay bạn muốn chia sẻ điều gì? (Form đăng bài sẽ mở ở Buổi 6)"
+          disabled
+          className="ui-locked"
         />
-
-        {newImage && (
-          <div className="preview-box">
-            <img src={newImage} alt="Xem trước ảnh đăng" />
-            <button
-              type="button"
-              className="remove-img-btn"
-              onClick={() => setNewImage("")}
-            >
-              ✕ Xóa ảnh
-            </button>
-          </div>
-        )}
-
         <div className="create-post-actions">
-          <label className="btn-ghost file-label">
+          <button type="button" className="btn-ghost ui-locked" disabled>
             📷 Chọn ảnh từ máy
-            <input
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={handlePickImage}
-            />
-          </label>
-          <button type="submit" className="btn-primary">
+          </button>
+          <button type="button" className="btn-primary ui-locked" disabled>
             Đăng bài
           </button>
         </div>
-      </form>
+      </div>
 
-      {/* Thanh báo trạng thái đang lọc (nếu người dùng đang tìm kiếm / lọc theo bạn) */}
-      {activeFilterLabel && (
-        <div className="panel-card filter-banner">
-          <span>{activeFilterLabel}</span>
-          <button type="button" className="btn-mini" onClick={onClearFilter}>
-            ✕ Xóa bộ lọc
-          </button>
-        </div>
-      )}
-
-      {/* 3. Danh sách bài viết (có thể ẩn/hiện) */}
-      {!showFeed ? (
-        <div className="panel-card empty-box">
-          <p>Bảng tin đang được tạm ẩn. Nhấn "Hiện bảng tin" để xem lại nhé!</p>
-        </div>
-      ) : posts.length === 0 ? (
-        <div className="panel-card empty-box">
-          <p>Không tìm thấy bài viết nào khớp với bộ lọc hiện tại.</p>
-        </div>
+      {/* 3. Mount / Unmount NewsFeedList khi bấm Ẩn/Hiện bảng tin */}
+      {showFeed ? (
+        <NewsFeedList posts={posts} onLike={onLike} />
       ) : (
-        <div className="post-list">
-          {posts.map((post) => {
-            const currentReaction = REACTIONS.find(
-              (r) => r.id === post.myReaction
-            );
-            const reactionEmojis =
-              post.reactionSummary && post.reactionSummary.length > 0
-                ? post.reactionSummary
-                : ["👍", "❤️"];
-
-            return (
-              <article key={post.id} className="panel-card ig-post-card">
-                {/* Đầu bài viết */}
-                <div className="ig-post-header">
-                  <div className="ig-author">
-                    {post.avatarImage ? (
-                      <img
-                        src={post.avatarImage}
-                        alt={post.author}
-                        className="avatar-circle avatar-img"
-                      />
-                    ) : (
-                      <div
-                        className="avatar-circle"
-                        style={{ background: post.avatarBg }}
-                      >
-                        {post.avatarText}
-                      </div>
-                    )}
-                    <div>
-                      <strong>{post.author}</strong>
-                      <span className="ig-time">{post.time}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Nội dung bài viết nằm ngay dưới tên người đăng */}
-                {post.content && (
-                  <p className="post-body-text">{post.content}</p>
-                )}
-
-                {/* Chỉ hiện khung ảnh nếu bài viết có ảnh (nhấp đúp để thả tim) */}
-                {post.image && (
-                  <div
-                    className="ig-media-box"
-                    onDoubleClick={() => handleImageDoubleClick(post.id)}
-                    title="Nhấp đúp chuột vào ảnh để thả tim"
-                  >
-                    <img
-                      src={post.image}
-                      alt={post.content || "Ảnh bài viết"}
-                      className="ig-post-img"
-                    />
-
-                    {heartAnimId === post.id && (
-                      <span className="double-click-heart">❤️</span>
-                    )}
-                  </div>
-                )}
-
-                {/* Thanh thống kê cảm xúc + bình luận giống Facebook */}
-                <div className="fb-stats-row">
-                  <span className="fb-react-summary">
-                    <span className="fb-emoji-stack">
-                      {reactionEmojis.slice(0, 3).map((em, idx) => (
-                        <span key={idx}>{em}</span>
-                      ))}
-                    </span>
-                    <span>{post.likes} lượt cảm xúc</span>
-                  </span>
-                  <span className="comment-count">
-                    {countTotalComments(post.comments)} bình luận
-                  </span>
-                </div>
-
-                {/* Thanh nút tương tác: 5 cảm xúc kiểu Facebook + Lưu bài + Sao chép */}
-                <div className="ig-actions-row">
-                  <div className="ig-left-actions">
-                    <div
-                      className={`fb-react-wrapper ${
-                        openPickerPostId === post.id ? "open" : ""
-                      }`}
-                      onMouseEnter={() => setOpenPickerPostId(post.id)}
-                      onMouseLeave={() => setOpenPickerPostId(null)}
-                    >
-                      <div className="fb-reaction-dock">
-                        {REACTIONS.map((item) => (
-                          <button
-                            key={item.id}
-                            type="button"
-                            className={`fb-react-option ${
-                              post.myReaction === item.id ? "picked" : ""
-                            }`}
-                            title={item.label}
-                            onClick={() =>
-                              handleSelectReaction(post.id, item.id)
-                            }
-                          >
-                            <span>{item.emoji}</span>
-                          </button>
-                        ))}
-                      </div>
-
-                      <button
-                        type="button"
-                        className={`action-btn ${
-                          currentReaction ? "reacted" : ""
-                        }`}
-                        style={
-                          currentReaction
-                            ? {
-                                color: currentReaction.color,
-                                borderColor: `${currentReaction.color}55`,
-                                background: `${currentReaction.color}12`,
-                              }
-                            : undefined
-                        }
-                        onClick={() =>
-                          handleSelectReaction(
-                            post.id,
-                            currentReaction ? currentReaction.id : "love"
-                          )
-                        }
-                      >
-                        {currentReaction
-                          ? `${currentReaction.emoji} ${currentReaction.label}`
-                          : "🤍 Thích"}
-                      </button>
-                    </div>
-
-                    <button
-                      type="button"
-                      className={`action-btn ${post.saved ? "saved" : ""}`}
-                      onClick={() => onToggleSavePost(post.id)}
-                      title="Lưu bài viết vào Trang cá nhân"
-                    >
-                      {post.saved ? "🔖 Đã lưu" : "🔖 Lưu"}
-                    </button>
-                  </div>
-
-                  <button
-                    type="button"
-                    className="btn-ghost share-btn"
-                    onClick={() => handleCopyPost(post)}
-                  >
-                    {copiedPostId === post.id ? "✓ Đã sao chép" : "📋 Sao chép"}
-                  </button>
-                </div>
-
-                {/* Danh sách bình luận dạng cây trả lời như Facebook */}
-                {post.comments.length > 0 && (
-                  <div className="fb-comment-tree">
-                    {post.comments.map((cmt) => {
-                      const replies = cmt.replies || [];
-                      const isReplyingHere =
-                        replyingTo &&
-                        replyingTo.postId === post.id &&
-                        replyingTo.commentId === cmt.id;
-
-                      return (
-                        <div key={cmt.id} className="fb-comment-node">
-                          <div className="fb-comment-row">
-                            <div className="fb-cmt-avatar">
-                              {cmt.author.slice(0, 1).toUpperCase()}
-                            </div>
-                            <div className="fb-cmt-body">
-                              <div className="fb-cmt-bubble">
-                                <strong>{cmt.author}</strong>
-                                <p>{cmt.text}</p>
-                              </div>
-                              <div className="fb-cmt-meta">
-                                {cmt.time && <span>{cmt.time}</span>}
-                                <button
-                                  type="button"
-                                  className="fb-reply-trigger"
-                                  onClick={() => {
-                                    setReplyingTo(
-                                      isReplyingHere
-                                        ? null
-                                        : { postId: post.id, commentId: cmt.id }
-                                    );
-                                    setReplyText("");
-                                  }}
-                                >
-                                  {isReplyingHere ? "Hủy" : "Trả lời"}
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-
-                          {(replies.length > 0 || isReplyingHere) && (
-                            <div className="fb-replies-branch">
-                              {replies.map((rep) => (
-                                <div key={rep.id} className="fb-reply-item">
-                                  <div className="fb-cmt-avatar sm">
-                                    {rep.author.slice(0, 1).toUpperCase()}
-                                  </div>
-                                  <div className="fb-cmt-body">
-                                    <div className="fb-cmt-bubble">
-                                      <strong>{rep.author}</strong>
-                                      <p>{rep.text}</p>
-                                    </div>
-                                    {rep.time && (
-                                      <div className="fb-cmt-meta">
-                                        <span>{rep.time}</span>
-                                      </div>
-                                    )}
-                                  </div>
-                                </div>
-                              ))}
-
-                              {isReplyingHere && (
-                                <form
-                                  className="fb-reply-form"
-                                  onSubmit={(e) =>
-                                    handleReplySubmit(e, post.id, cmt.id)
-                                  }
-                                >
-                                  <input
-                                    type="text"
-                                    autoFocus
-                                    placeholder={`Trả lời ${cmt.author}...`}
-                                    value={replyText}
-                                    onChange={(e) =>
-                                      setReplyText(e.target.value)
-                                    }
-                                  />
-                                  <button type="submit" className="btn-mini">
-                                    Gửi
-                                  </button>
-                                </form>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {/* Ô nhập bình luận trực tiếp */}
-                <form
-                  className="ig-comment-form"
-                  onSubmit={(e) => handleCommentSubmit(e, post.id)}
-                >
-                  <input
-                    type="text"
-                    placeholder="Viết bình luận..."
-                    value={commentInputs[post.id] || ""}
-                    onChange={(e) =>
-                      setCommentInputs((prev) => ({
-                        ...prev,
-                        [post.id]: e.target.value,
-                      }))
-                    }
-                  />
-                  <button type="submit" className="btn-mini">
-                    Gửi
-                  </button>
-                </form>
-              </article>
-            );
-          })}
+        <div className="panel-card empty-box">
+          <p>Bảng tin đang được ẩn. Nhấn "Hiện bảng tin" để mount lại NewsFeed!</p>
         </div>
       )}
     </section>

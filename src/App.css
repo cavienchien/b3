@@ -276,6 +276,32 @@ textarea:focus {
   border-color: var(--accent-pink);
 }
 
+.sidebar-copy {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  padding-top: 2px;
+}
+
+/* Các phần chỉ trưng bày giao diện (khóa thao tác theo yêu cầu Buổi 5) */
+.ui-locked {
+  cursor: not-allowed !important;
+  opacity: 0.72;
+}
+
+.ui-locked:hover {
+  transform: none !important;
+  opacity: 0.72 !important;
+}
+
+.ui-locked-row {
+  cursor: default;
+}
+
+.ui-locked-row:hover {
+  background: transparent;
+}
+
 /* =========================================================
    3. BẢNG TIN KIỂU INSTAGRAM + BÌNH LUẬN CÂY FACEBOOK
    ========================================================= */
