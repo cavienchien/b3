@@ -59,7 +59,20 @@ export const INITIAL_POSTS = [
     cardEmoji: "⚛️",
     cardLabel: "Day 1 với React + Vite",
     comments: [
-      { id: 101, author: "CHÂU", text: "Cố lên nha, React cuốn lắm!" },
+      {
+        id: 101,
+        author: "CHÂU",
+        time: "08:32",
+        text: "Cố lên nha, React cuốn lắm!",
+        replies: [
+          {
+            id: 1011,
+            author: "Nguyễn Minh Anh",
+            time: "08:35",
+            text: "Cảm ơn Châu nhiều nha!",
+          },
+        ],
+      },
     ],
   },
   {
@@ -77,7 +90,13 @@ export const INITIAL_POSTS = [
     cardEmoji: "🧩",
     cardLabel: "First Component Done",
     comments: [
-      { id: 102, author: "Lê Hoài Nam", text: "Xịn quá bro!" },
+      {
+        id: 102,
+        author: "Lê Hoài Nam",
+        time: "09:18",
+        text: "Xịn quá bro!",
+        replies: [],
+      },
     ],
   },
   {
@@ -111,7 +130,13 @@ export const INITIAL_POSTS = [
     cardEmoji: "✨",
     cardLabel: "React State Magic",
     comments: [
-      { id: 103, author: "Nguyễn Minh Anh", text: "Chuẩn bài luôn!" },
+      {
+        id: 103,
+        author: "Nguyễn Minh Anh",
+        time: "11:25",
+        text: "Chuẩn bài luôn!",
+        replies: [],
+      },
     ],
   },
 ];

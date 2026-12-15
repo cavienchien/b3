@@ -9,7 +9,7 @@ function SidebarNav({
 }) {
   const navItems = [
     { id: "feed", icon: "🏠", label: "Bảng tin", badge: postCount },
-    { id: "profile", icon: "🪐", label: "Không gian Yope", badge: `🔥${profile.streak}` },
+    { id: "profile", icon: "👤", label: "Trang cá nhân", badge: `🔥${profile.streak}` },
     { id: "chat", icon: "💬", label: "Tin nhắn", mobileOnly: true },
   ];
 
@@ -18,7 +18,7 @@ function SidebarNav({
       <div className="brand-box">
         <div className="brand-logo">✉️</div>
         <div>
-          <h1 className="brand-title">Letters Social</h1>
+          <h1 className="brand-title">MXH</h1>
           <p className="brand-sub">Lớp Ứng dụng Web</p>
         </div>
       </div>

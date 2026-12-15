@@ -18,11 +18,14 @@ function FeedInstagram({
   onToggleLike,
   onDoubleLike,
   onAddComment,
+  onAddReply,
   onShareToChat,
 }) {
   const [newContent, setNewContent] = useState("");
   const [newImage, setNewImage] = useState("");
   const [commentInputs, setCommentInputs] = useState({});
+  const [replyingTo, setReplyingTo] = useState(null); // { postId, commentId }
+  const [replyText, setReplyText] = useState("");
   const [heartAnimId, setHeartAnimId] = useState(null);
   const [sharedPostId, setSharedPostId] = useState(null);
 
@@ -59,6 +62,24 @@ function FeedInstagram({
 
     onAddComment(postId, text);
     setCommentInputs((prev) => ({ ...prev, [postId]: "" }));
+  }
+
+  // Xử lý gửi câu trả lời cho một bình luận (dạng cây Facebook)
+  function handleReplySubmit(e, postId, commentId) {
+    e.preventDefault();
+    if (!replyText.trim()) return;
+
+    onAddReply(postId, commentId, replyText.trim());
+    setReplyText("");
+    setReplyingTo(null);
+  }
+
+  // Đếm tổng số bình luận + trả lời của một bài viết
+  function countTotalComments(comments) {
+    return comments.reduce(
+      (sum, cmt) => sum + 1 + (cmt.replies ? cmt.replies.length : 0),
+      0
+    );
   }
 
   // Xử lý chia sẻ bài viết sang khung chat đang mở
@@ -222,7 +243,7 @@ function FeedInstagram({
                     {post.liked ? "❤️" : "🤍"} {post.likes} lượt thích
                   </button>
                   <span className="comment-count">
-                    💬 {post.comments.length} bình luận
+                    💬 {countTotalComments(post.comments)} bình luận
                   </span>
                 </div>
 
@@ -245,14 +266,93 @@ function FeedInstagram({
                 <strong>{post.author}</strong> {post.content}
               </p>
 
-              {/* Danh sách bình luận */}
+              {/* Danh sách bình luận dạng cây trả lời như Facebook */}
               {post.comments.length > 0 && (
-                <div className="ig-comments-list">
-                  {post.comments.map((cmt) => (
-                    <div key={cmt.id} className="ig-comment-item">
-                      <strong>{cmt.author}:</strong> <span>{cmt.text}</span>
-                    </div>
-                  ))}
+                <div className="fb-comment-tree">
+                  {post.comments.map((cmt) => {
+                    const replies = cmt.replies || [];
+                    const isReplyingHere =
+                      replyingTo &&
+                      replyingTo.postId === post.id &&
+                      replyingTo.commentId === cmt.id;
+
+                    return (
+                      <div key={cmt.id} className="fb-comment-node">
+                        <div className="fb-comment-row">
+                          <div className="fb-cmt-avatar">
+                            {cmt.author.slice(0, 1).toUpperCase()}
+                          </div>
+                          <div className="fb-cmt-body">
+                            <div className="fb-cmt-bubble">
+                              <strong>{cmt.author}</strong>
+                              <p>{cmt.text}</p>
+                            </div>
+                            <div className="fb-cmt-meta">
+                              {cmt.time && <span>{cmt.time}</span>}
+                              <button
+                                type="button"
+                                className="fb-reply-trigger"
+                                onClick={() => {
+                                  setReplyingTo(
+                                    isReplyingHere
+                                      ? null
+                                      : { postId: post.id, commentId: cmt.id }
+                                  );
+                                  setReplyText("");
+                                }}
+                              >
+                                {isReplyingHere ? "Hủy" : "Trả lời"}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Nhánh con: danh sách câu trả lời lùi vào theo cây */}
+                        {(replies.length > 0 || isReplyingHere) && (
+                          <div className="fb-replies-branch">
+                            {replies.map((rep) => (
+                              <div key={rep.id} className="fb-reply-item">
+                                <div className="fb-cmt-avatar sm">
+                                  {rep.author.slice(0, 1).toUpperCase()}
+                                </div>
+                                <div className="fb-cmt-body">
+                                  <div className="fb-cmt-bubble">
+                                    <strong>{rep.author}</strong>
+                                    <p>{rep.text}</p>
+                                  </div>
+                                  {rep.time && (
+                                    <div className="fb-cmt-meta">
+                                      <span>{rep.time}</span>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
+
+                            {isReplyingHere && (
+                              <form
+                                className="fb-reply-form"
+                                onSubmit={(e) =>
+                                  handleReplySubmit(e, post.id, cmt.id)
+                                }
+                              >
+                                <input
+                                  type="text"
+                                  autoFocus
+                                  placeholder={`Trả lời ${cmt.author}...`}
+                                  value={replyText}
+                                  onChange={(e) => setReplyText(e.target.value)}
+                                />
+                                <button type="submit" className="btn-mini">
+                                  Gửi
+                                </button>
+                              </form>
+                            )}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
 

@@ -1,5 +1,5 @@
 /* =========================================================
-   1. BỐ CỤC TỔNG THỂ 3 CỘT & CÁC LỚP DÙNG CHUNG (REUSABLE)
+   1. BỐ CỤC TỔNG THỂ 3 CỘT & CÁC LỚP DÙNG CHUNG (TONE SÁNG)
    ========================================================= */
 .app-layout {
   max-width: 1320px;
@@ -16,6 +16,7 @@
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   padding: 16px;
+  box-shadow: var(--shadow-card);
 }
 
 .section-title {
@@ -71,7 +72,7 @@
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--primary), #8b5cf6);
+  background: linear-gradient(135deg, var(--primary), #6366f1);
   color: #fff;
   padding: 9px 16px;
 }
@@ -89,6 +90,7 @@
 
 .btn-ghost:hover {
   border-color: var(--primary);
+  color: var(--primary);
 }
 
 .btn-mini {
@@ -101,6 +103,7 @@
 
 .btn-mini:hover {
   background: var(--primary);
+  border-color: var(--primary);
   color: #fff;
 }
 
@@ -111,7 +114,7 @@ textarea {
   background: var(--bg-card-soft);
   color: var(--text-main);
   border: 1px solid var(--border-color);
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 9px 12px;
   outline: none;
 }
@@ -119,6 +122,7 @@ textarea {
 input[type="text"]:focus,
 textarea:focus {
   border-color: var(--primary);
+  background: #ffffff;
 }
 
 /* =========================================================
@@ -134,6 +138,7 @@ textarea:focus {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  box-shadow: var(--shadow-card);
 }
 
 .brand-box {
@@ -155,7 +160,8 @@ textarea:focus {
 
 .brand-title {
   margin: 0;
-  font-size: 18px;
+  font-size: 20px;
+  letter-spacing: 0.5px;
 }
 
 .brand-sub {
@@ -190,8 +196,9 @@ textarea:focus {
 }
 
 .nav-btn.active {
-  background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(255, 46, 147, 0.2));
-  border-color: rgba(255, 46, 147, 0.45);
+  background: linear-gradient(135deg, #eff6ff, #fdf2f8);
+  border-color: #fbcfe8;
+  color: var(--primary);
 }
 
 .nav-label {
@@ -203,6 +210,7 @@ textarea:focus {
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--bg-card-soft);
+  color: var(--text-main);
 }
 
 .mobile-only {
@@ -254,12 +262,12 @@ textarea:focus {
 }
 
 .reset-btn:hover {
-  color: var(--text-main);
+  color: var(--accent-pink);
   border-color: var(--accent-pink);
 }
 
 /* =========================================================
-   3. BẢNG TIN KIỂU INSTAGRAM (FeedInstagram)
+   3. BẢNG TIN KIỂU INSTAGRAM + BÌNH LUẬN CÂY FACEBOOK
    ========================================================= */
 .feed-container {
   display: flex;
@@ -297,12 +305,12 @@ textarea:focus {
   position: relative;
   padding: 3px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #f59e0b, var(--accent-pink), #8b5cf6);
+  background: linear-gradient(135deg, #f59e0b, var(--accent-pink), #6366f1);
 }
 
 .story-item.active .story-ring {
   background: var(--accent-neon);
-  box-shadow: 0 0 12px rgba(34, 211, 238, 0.5);
+  box-shadow: 0 0 10px rgba(6, 182, 212, 0.45);
 }
 
 .online-dot {
@@ -313,7 +321,7 @@ textarea:focus {
   height: 12px;
   border-radius: 50%;
   background: #22c55e;
-  border: 2px solid var(--bg-card);
+  border: 2px solid #ffffff;
 }
 
 .story-name {
@@ -322,8 +330,8 @@ textarea:focus {
 }
 
 .story-item.active .story-name {
-  color: var(--accent-neon);
-  font-weight: 600;
+  color: var(--primary);
+  font-weight: 700;
 }
 
 /* Form đăng bài */
@@ -348,7 +356,7 @@ textarea:focus {
 
 .preview-box {
   position: relative;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-img);
   overflow: hidden;
   max-height: 260px;
 }
@@ -357,14 +365,14 @@ textarea:focus {
   width: 100%;
   max-height: 260px;
   object-fit: cover;
-  display: block;
+  border-radius: var(--radius-img);
 }
 
 .remove-img-btn {
   position: absolute;
   top: 8px;
   right: 8px;
-  background: rgba(15, 23, 42, 0.85);
+  background: rgba(15, 23, 42, 0.78);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -409,7 +417,7 @@ textarea:focus {
 
 .ig-media-box {
   position: relative;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-img);
   overflow: hidden;
   cursor: pointer;
   user-select: none;
@@ -419,12 +427,13 @@ textarea:focus {
   width: 100%;
   max-height: 380px;
   object-fit: cover;
-  display: block;
+  border-radius: var(--radius-img);
 }
 
 .ig-color-poster {
   min-height: 210px;
   padding: 24px;
+  border-radius: var(--radius-img);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -494,8 +503,9 @@ textarea:focus {
 }
 
 .action-btn.liked {
-  border-color: rgba(255, 46, 147, 0.5);
-  background: rgba(255, 46, 147, 0.14);
+  border-color: #fbcfe8;
+  background: #fdf2f8;
+  color: #db2777;
 }
 
 .comment-count {
@@ -508,14 +518,128 @@ textarea:focus {
   font-size: 14px;
 }
 
-.ig-comments-list {
-  background: var(--bg-card-soft);
-  border-radius: 10px;
-  padding: 10px 12px;
+/* Cây bình luận trả lời giống Facebook */
+.fb-comment-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+
+.fb-comment-node {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.fb-comment-row,
+.fb-reply-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.fb-cmt-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  color: #fff;
+  font-weight: 700;
   font-size: 13px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.fb-cmt-avatar.sm {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+  background: linear-gradient(135deg, #ec4899, #6366f1);
+}
+
+.fb-cmt-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  max-width: 100%;
+}
+
+.fb-cmt-bubble {
+  background: #f0f2f5;
+  border-radius: 16px;
+  padding: 8px 12px;
+  display: inline-block;
+}
+
+.fb-cmt-bubble strong {
+  display: block;
+  font-size: 13px;
+  color: var(--text-main);
+}
+
+.fb-cmt-bubble p {
+  margin: 2px 0 0;
+  font-size: 14px;
+  color: var(--text-main);
+}
+
+.fb-cmt-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-left: 10px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.fb-reply-trigger {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--text-muted);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.fb-reply-trigger:hover {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+/* Đường nhánh cây nối từ bình luận cha xuống các câu trả lời */
+.fb-replies-branch {
+  margin-left: 16px;
+  padding-left: 20px;
+  border-left: 2px solid #cbd5e1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fb-reply-item {
+  position: relative;
+}
+
+.fb-reply-item::before {
+  content: "";
+  position: absolute;
+  left: -22px;
+  top: 0;
+  width: 16px;
+  height: 15px;
+  border-left: 2px solid #cbd5e1;
+  border-bottom: 2px solid #cbd5e1;
+  border-bottom-left-radius: 10px;
+}
+
+.fb-reply-form {
+  display: flex;
+  gap: 6px;
+  margin-top: 2px;
 }
 
 .ig-comment-form {
@@ -530,7 +654,7 @@ textarea:focus {
 }
 
 /* =========================================================
-   4. KHÔNG GIAN CÁ NHÂN PHONG CÁCH YOPE (YopeProfileSpace)
+   4. TRANG CÁ NHÂN PHONG CÁCH YOPE (YopeProfileSpace)
    ========================================================= */
 .yope-space {
   display: flex;
@@ -543,12 +667,14 @@ textarea:focus {
   overflow: hidden;
   border-radius: 22px;
   padding: 22px 20px 26px;
-  background: radial-gradient(circle at 20% 20%, #2e1065 0%, #090d1f 70%);
-  border: 1px solid rgba(167, 139, 250, 0.28);
+  background: radial-gradient(circle at 20% 20%, #3b1d7a 0%, #1e1b4b 70%);
+  border: 1px solid #c7d2fe;
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
+  color: #ffffff;
 }
 
 .cosmic-planet {
@@ -563,7 +689,7 @@ textarea:focus {
   height: 110px;
   top: -28px;
   left: -24px;
-  background: radial-gradient(circle, #38bdf8, #1e1b4b);
+  background: radial-gradient(circle, #38bdf8, #312e81);
 }
 
 .planet-two {
@@ -571,7 +697,7 @@ textarea:focus {
   height: 140px;
   bottom: -45px;
   right: -30px;
-  background: radial-gradient(circle, #ff2e93, #311042);
+  background: radial-gradient(circle, #ff2e93, #4c1d95);
 }
 
 .hero-top-actions {
@@ -583,10 +709,21 @@ textarea:focus {
   margin-bottom: 12px;
 }
 
+.hero-edit-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.hero-edit-btn:hover {
+  background: #ffffff;
+  color: #1e1b4b;
+}
+
 .streak-pill {
-  background: rgba(249, 115, 22, 0.2);
-  border: 1px solid rgba(251, 146, 60, 0.55);
-  color: #fed7aa;
+  background: rgba(251, 146, 60, 0.25);
+  border: 1px solid rgba(251, 146, 60, 0.65);
+  color: #ffedd5;
   font-weight: 700;
   padding: 5px 12px;
   border-radius: 999px;
@@ -603,8 +740,8 @@ textarea:focus {
   width: 104px;
   height: 104px;
   border-radius: 50%;
-  border: 4px solid var(--accent-neon);
-  box-shadow: 0 0 22px rgba(34, 211, 238, 0.45);
+  border: 4px solid #38bdf8;
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
   display: grid;
   place-items: center;
   font-size: 44px;
@@ -621,7 +758,7 @@ textarea:focus {
   padding: 6px 12px;
   border-radius: 16px 16px 16px 4px;
   white-space: nowrap;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
 }
 
 .neon-name-tag {
@@ -633,13 +770,13 @@ textarea:focus {
   letter-spacing: 1px;
   padding: 5px 20px;
   border-radius: 999px;
-  box-shadow: 0 0 16px rgba(255, 46, 147, 0.65);
+  box-shadow: 0 0 14px rgba(255, 46, 147, 0.55);
 }
 
 .yope-handle {
   z-index: 1;
   margin: 6px 0 0;
-  color: #cbd5e1;
+  color: #e2e8f0;
   font-size: 13px;
 }
 
@@ -648,8 +785,8 @@ textarea:focus {
   width: 100%;
   margin-top: 16px;
   padding: 14px;
-  background: rgba(15, 23, 42, 0.85);
-  border: 1px solid var(--border-color);
+  background: #ffffff;
+  color: var(--text-main);
   border-radius: var(--radius-md);
   display: flex;
   flex-direction: column;
@@ -681,7 +818,7 @@ textarea:focus {
 }
 
 .bio-chip {
-  background: var(--bg-card-soft);
+  background: #f8fafc;
   border: 1px solid var(--border-color);
   padding: 8px 12px;
   border-radius: 10px;
@@ -710,7 +847,8 @@ textarea:focus {
   display: grid;
   place-items: center;
   font-size: 22px;
-  border: 2px solid rgba(255, 255, 255, 0.25);
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 8px rgba(15, 23, 42, 0.12);
 }
 
 .add-interest-trigger {
@@ -723,8 +861,9 @@ textarea:focus {
 
 .add-circle {
   background: var(--bg-card-soft);
-  border: 2px dashed var(--text-muted);
+  border: 2px dashed #94a3b8;
   color: var(--text-main);
+  box-shadow: none;
 }
 
 .add-interest-form {
@@ -740,16 +879,16 @@ textarea:focus {
 
 /* Khối tường kỷ niệm MY WALL màu hồng rực rỡ */
 .my-wall-section {
-  background: linear-gradient(155deg, #ff2e93 0%, #db2777 50%, #9d174d 100%);
+  background: linear-gradient(155deg, #ff4fa3 0%, #ec4899 55%, #db2777 100%);
   border-radius: 24px;
   padding: 18px;
   color: #fff;
-  box-shadow: 0 12px 28px rgba(219, 39, 119, 0.28);
+  box-shadow: 0 10px 26px rgba(236, 72, 153, 0.25);
 }
 
 .wall-privacy-strip {
   display: inline-block;
-  background: rgba(0, 0, 0, 0.28);
+  background: rgba(0, 0, 0, 0.22);
   font-size: 12px;
   font-weight: 700;
   padding: 4px 12px;
@@ -758,7 +897,7 @@ textarea:focus {
 }
 
 .wall-pin-bar {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.22);
   border-radius: 10px;
   padding: 8px 12px;
   font-size: 13px;
@@ -777,11 +916,11 @@ textarea:focus {
   font-size: 28px;
   font-weight: 900;
   letter-spacing: 2px;
-  text-shadow: 2px 3px 0 rgba(0, 0, 0, 0.28);
+  text-shadow: 2px 3px 0 rgba(0, 0, 0, 0.2);
 }
 
 .wall-view-all-btn {
-  background: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.25);
   color: #fff;
   border: none;
   border-radius: 999px;
@@ -798,20 +937,20 @@ textarea:focus {
 }
 
 .wall-upload-bar input {
-  background: rgba(15, 23, 42, 0.35);
-  border-color: rgba(255, 255, 255, 0.35);
-  color: #fff;
+  background: rgba(255, 255, 255, 0.92);
+  border-color: transparent;
+  color: var(--text-main);
 }
 
 .wall-upload-bar input::placeholder {
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--text-muted);
 }
 
 .wall-upload-btn {
-  background: #0f172a;
-  color: var(--accent-neon);
-  border: 2px solid var(--accent-neon);
-  border-radius: 10px;
+  background: #ffffff;
+  color: #db2777;
+  border: 2px solid #22d3ee;
+  border-radius: 12px;
   padding: 8px 14px;
   font-weight: 700;
   white-space: nowrap;
@@ -828,11 +967,12 @@ textarea:focus {
 }
 
 .scrapbook-card {
-  background: #0f172a;
-  border-radius: 14px;
+  background: #ffffff;
+  color: var(--text-main);
+  border-radius: 18px;
   padding: 8px;
   transition: transform 0.2s ease;
-  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
 }
 
 .scrapbook-card:hover {
@@ -841,7 +981,7 @@ textarea:focus {
 }
 
 .border-neon {
-  border: 3px solid var(--accent-neon);
+  border: 3px solid #22d3ee;
 }
 
 .border-white {
@@ -849,7 +989,7 @@ textarea:focus {
 }
 
 .scrapbook-media {
-  border-radius: 9px;
+  border-radius: var(--radius-img);
   overflow: hidden;
   aspect-ratio: 4 / 3;
 }
@@ -858,12 +998,13 @@ textarea:focus {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
+  border-radius: var(--radius-img);
 }
 
 .scrapbook-placeholder {
   width: 100%;
   height: 100%;
+  border-radius: var(--radius-img);
   display: grid;
   place-items: center;
   font-size: 40px;
@@ -885,9 +1026,12 @@ textarea:focus {
 /* =========================================================
    5. KHUNG NHẮN TIN TRỰC TIẾP (DirectMessagePanel)
    ========================================================= */
-.dm-panel {
+.right-column {
   position: sticky;
   top: 20px;
+}
+
+.dm-panel {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -927,8 +1071,10 @@ textarea:focus {
 }
 
 .dm-friend-tab.active {
-  border-color: var(--accent-neon);
-  background: rgba(34, 211, 238, 0.14);
+  border-color: var(--primary);
+  background: #eff6ff;
+  color: var(--primary);
+  font-weight: 700;
 }
 
 .dm-current-user {
@@ -971,14 +1117,14 @@ textarea:focus {
   position: relative;
   max-width: 85%;
   padding: 9px 12px;
-  border-radius: 14px;
+  border-radius: 16px;
   cursor: pointer;
-  background: #27324d;
+  background: #e2e8f0;
   color: var(--text-main);
 }
 
 .dm-row.from-me .dm-bubble {
-  background: linear-gradient(135deg, var(--primary), #9333ea);
+  background: linear-gradient(135deg, var(--primary), #6366f1);
   color: #fff;
 }
 
@@ -996,9 +1142,9 @@ textarea:focus {
 }
 
 .shared-post-card {
-  background: rgba(15, 23, 42, 0.45);
-  border-left: 3px solid var(--accent-neon);
-  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.22);
+  border-left: 3px solid #ffffff;
+  border-radius: 10px;
   padding: 7px 9px;
   margin-bottom: 6px;
 }
@@ -1006,7 +1152,6 @@ textarea:focus {
 .shared-tag {
   font-size: 11px;
   font-weight: 700;
-  color: var(--accent-neon);
 }
 
 .shared-post-card p {
@@ -1018,21 +1163,23 @@ textarea:focus {
   position: absolute;
   bottom: -9px;
   right: 8px;
-  background: var(--bg-card);
+  background: #ffffff;
   border: 1px solid var(--border-color);
   border-radius: 999px;
   padding: 1px 6px;
   font-size: 12px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.12);
 }
 
 .reaction-picker {
   display: flex;
   gap: 4px;
   margin-top: 6px;
-  background: var(--bg-card-soft);
+  background: #ffffff;
   border: 1px solid var(--border-color);
   border-radius: 999px;
   padding: 3px 6px;
+  box-shadow: var(--shadow-card);
 }
 
 .reaction-picker button {
@@ -1045,7 +1192,7 @@ textarea:focus {
 }
 
 .reaction-picker button.selected {
-  background: rgba(255, 255, 255, 0.16);
+  background: #eff6ff;
 }
 
 .dm-input-form {
@@ -1064,6 +1211,7 @@ textarea:focus {
 
   .right-column {
     display: none;
+    position: static;
   }
 
   .right-column.show-on-mobile {
@@ -1075,7 +1223,6 @@ textarea:focus {
   }
 
   .dm-panel {
-    position: static;
     max-height: none;
   }
 
@@ -1090,9 +1237,9 @@ textarea:focus {
     width: min(94vw, 440px);
     padding: 8px 10px;
     border-radius: 999px;
-    background: rgba(20, 27, 45, 0.92);
+    background: rgba(255, 255, 255, 0.94);
     backdrop-filter: blur(12px);
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.16);
   }
 
   .brand-box,

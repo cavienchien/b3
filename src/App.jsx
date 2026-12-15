@@ -61,7 +61,7 @@ function App() {
 
   // Đồng bộ tiêu đề tab trình duyệt khi tổng số bài viết thay đổi
   useEffect(() => {
-    document.title = `Letters Social - ${posts.length} bài viết`;
+    document.title = `MXH - ${posts.length} bài viết`;
   }, [posts.length]);
 
   // Tự động lưu State vào localStorage
@@ -132,11 +132,44 @@ function App() {
               ...post,
               comments: [
                 ...post.comments,
-                { id: Date.now(), author: profile.name, text },
+                {
+                  id: Date.now(),
+                  author: profile.name,
+                  time: getCurrentTime(),
+                  text,
+                  replies: [],
+                },
               ],
             }
           : post
       )
+    );
+  }
+
+  // Trả lời một bình luận theo dạng cây (giống Facebook)
+  function handleAddReply(postId, commentId, text) {
+    setPosts((prev) =>
+      prev.map((post) => {
+        if (post.id !== postId) return post;
+        return {
+          ...post,
+          comments: post.comments.map((cmt) => {
+            if (cmt.id !== commentId) return cmt;
+            return {
+              ...cmt,
+              replies: [
+                ...(cmt.replies || []),
+                {
+                  id: Date.now(),
+                  author: profile.name,
+                  time: getCurrentTime(),
+                  text,
+                },
+              ],
+            };
+          }),
+        };
+      })
     );
   }
 
@@ -239,6 +272,7 @@ function App() {
             onToggleLike={handleToggleLike}
             onDoubleLike={handleDoubleLike}
             onAddComment={handleAddComment}
+            onAddReply={handleAddReply}
             onShareToChat={handleSharePostToChat}
           />
         )}
