@@ -1,12 +1,5 @@
 // Trang cá nhân phong cách Yope (giữ nguyên giao diện trưng bày, khóa các chức năng chỉnh sửa/tải ảnh ngoài Buổi 5)
 
-const WALL_THEMES = [
-  { id: "pink", swatch: "#ff4fa3" },
-  { id: "violet", swatch: "#8b5cf6" },
-  { id: "ocean", swatch: "#06b6d4" },
-  { id: "sunset", swatch: "#f97316" },
-];
-
 function YopeProfileSpace({ profile }) {
   return (
     <section className="yope-space">
@@ -112,20 +105,6 @@ function YopeProfileSpace({ profile }) {
       <div className="my-wall-section">
         <div className="wall-top-strip">
           <div className="wall-privacy-strip">🔒 khu vực chỉ bạn bè thấy</div>
-
-          <div className="wall-theme-picker" title="Giao diện mẫu">
-            {WALL_THEMES.map((theme) => (
-              <button
-                key={theme.id}
-                type="button"
-                className={`theme-dot ui-locked ${
-                  theme.id === "pink" ? "active" : ""
-                }`}
-                style={{ background: theme.swatch }}
-                disabled
-              />
-            ))}
-          </div>
         </div>
 
         <div className="wall-pin-bar">

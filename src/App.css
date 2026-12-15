@@ -1103,14 +1103,21 @@ textarea:focus {
   color: #db2777;
 }
 
-/* Khối tường kỷ niệm MY WALL */
+/* Khối tường kỷ niệm MY WALL (tông pastel nhạt hòa hợp với background) */
 .my-wall-section {
-  background: linear-gradient(155deg, #ff4fa3 0%, #ec4899 55%, #db2777 100%);
+  background: linear-gradient(
+    155deg,
+    rgba(252, 231, 243, 0.88) 0%,
+    rgba(237, 233, 254, 0.88) 52%,
+    rgba(224, 242, 254, 0.88) 100%
+  );
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
   border-radius: 24px;
   padding: 18px;
-  color: #fff;
-  box-shadow: 0 10px 26px rgba(236, 72, 153, 0.25);
-  transition: background 0.3s ease;
+  color: #3b2a54;
+  box-shadow: 0 10px 26px rgba(99, 102, 241, 0.14);
 }
 
 .wall-top-strip {
@@ -1124,41 +1131,20 @@ textarea:focus {
 
 .wall-privacy-strip {
   display: inline-block;
-  background: rgba(0, 0, 0, 0.22);
+  background: rgba(255, 255, 255, 0.72);
+  color: #6d28d9;
+  border: 1px solid rgba(196, 181, 253, 0.65);
   font-size: 12px;
   font-weight: 700;
   padding: 4px 12px;
   border-radius: 999px;
 }
 
-.wall-theme-picker {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  background: rgba(255, 255, 255, 0.22);
-  padding: 5px 10px;
-  border-radius: 999px;
-}
-
-.theme-dot {
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.7);
-  cursor: pointer;
-  transition: transform 0.15s ease;
-}
-
-.theme-dot:hover,
-.theme-dot.active {
-  transform: scale(1.2);
-  border-color: #ffffff;
-  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.35);
-}
-
 .wall-pin-bar {
-  background: rgba(255, 255, 255, 0.22);
-  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.65);
+  color: #475569;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  border-radius: 12px;
   padding: 8px 12px;
   font-size: 13px;
   margin-bottom: 14px;
@@ -1176,13 +1162,16 @@ textarea:focus {
   font-size: 28px;
   font-weight: 900;
   letter-spacing: 2px;
-  text-shadow: 2px 3px 0 rgba(0, 0, 0, 0.2);
+  background: linear-gradient(135deg, #a855f7, #ec4899, #38bdf8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .wall-view-all-btn {
-  background: rgba(255, 255, 255, 0.25);
-  color: #fff;
-  border: none;
+  background: rgba(255, 255, 255, 0.75);
+  color: #6d28d9;
+  border: 1px solid rgba(196, 181, 253, 0.65);
   border-radius: 999px;
   padding: 6px 13px;
   font-weight: 700;
@@ -1197,8 +1186,8 @@ textarea:focus {
 }
 
 .wall-upload-bar input {
-  background: rgba(255, 255, 255, 0.92);
-  border-color: transparent;
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(196, 181, 253, 0.6);
   color: var(--text-main);
 }
 
@@ -1208,8 +1197,8 @@ textarea:focus {
 
 .wall-upload-btn {
   background: #ffffff;
-  color: #db2777;
-  border: 2px solid #22d3ee;
+  color: #7c3aed;
+  border: 1.5px solid #c4b5fd;
   border-radius: 12px;
   padding: 8px 14px;
   font-weight: 700;
