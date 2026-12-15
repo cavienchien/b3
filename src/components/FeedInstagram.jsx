@@ -91,25 +91,29 @@ function PostCard({ post, onLike }) {
       <div className="ig-actions-row">
         <div className="ig-left-actions">
           <div
-            className={`fb-react-wrapper ${pickerOpen ? "open" : ""}`}
-            onMouseEnter={() => setPickerOpen(true)}
+            className={`fb-react-wrapper ${
+              !currentReaction && pickerOpen ? "open" : ""
+            }`}
+            onMouseEnter={() => {
+              if (!currentReaction) setPickerOpen(true);
+            }}
             onMouseLeave={() => setPickerOpen(false)}
           >
-            <div className="fb-reaction-dock">
-              {REACTIONS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`fb-react-option ${
-                    post.myReaction === item.id ? "picked" : ""
-                  }`}
-                  title={item.label}
-                  onClick={() => handlePickReaction(item.id)}
-                >
-                  <span>{item.emoji}</span>
-                </button>
-              ))}
-            </div>
+            {!currentReaction && (
+              <div className="fb-reaction-dock">
+                {REACTIONS.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className="fb-react-option"
+                    title={item.label}
+                    onClick={() => handlePickReaction(item.id)}
+                  >
+                    <span>{item.emoji}</span>
+                  </button>
+                ))}
+              </div>
+            )}
 
             <button
               type="button"
