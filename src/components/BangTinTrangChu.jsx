@@ -45,18 +45,48 @@ function PaperPlaneIcon() {
   );
 }
 
-// Khung phát Voice Note kiểu Threads trên bài viết
+// Tạo 1 nốt nhạc nhẹ bằng Web Audio API khi trình duyệt không hỗ trợ đọc giọng nói
+function playSoftTone() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const notes = [523.25, 659.25, 783.99];
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.06, ctx.currentTime + idx * 0.14);
+      gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        ctx.currentTime + idx * 0.14 + 0.35
+      );
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + idx * 0.14);
+      osc.stop(ctx.currentTime + idx * 0.14 + 0.36);
+    });
+  } catch {
+    // Bỏ qua nếu trình duyệt chặn audio
+  }
+}
+
+// Khung phát Voice Note kiểu Threads trên bài viết (phát ghi âm thật hoặc đọc giọng tiếng Việt qua SpeechSynthesis)
 function VoiceNotePlayer({ voiceNote }) {
   const [playing, setPlaying] = useState(false);
   const audioRef = useRef(null);
 
   useEffect(() => {
-    if (!playing || voiceNote.audioUrl) return;
-    const timer = setTimeout(() => setPlaying(false), 5000);
-    return () => clearTimeout(timer);
-  }, [playing, voiceNote.audioUrl]);
+    return () => {
+      if (window.speechSynthesis) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   function handleToggle() {
+    // Trường hợp 1: Có file ghi âm thật từ micro (Base64 audioUrl)
     if (voiceNote.audioUrl && audioRef.current) {
       if (playing) {
         audioRef.current.pause();
@@ -65,41 +95,85 @@ function VoiceNotePlayer({ voiceNote }) {
         audioRef.current.play().catch(() => {});
         setPlaying(true);
       }
+      return;
+    }
+
+    // Trường hợp 2: Bài Voice mẫu -> dùng giọng đọc tiếng Việt thật của trình duyệt (SpeechSynthesis)
+    if (playing) {
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      setPlaying(false);
+      return;
+    }
+
+    const spokenText =
+      voiceNote.script ||
+      voiceNote.label ||
+      "Xin chào các bạn trên MINI SOCIAL!";
+
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(spokenText);
+      utter.lang = "vi-VN";
+      utter.rate = 1.02;
+
+      const voices = window.speechSynthesis.getVoices();
+      const viVoice = voices.find((v) =>
+        v.lang.toLowerCase().startsWith("vi")
+      );
+      if (viVoice) utter.voice = viVoice;
+
+      utter.onend = () => setPlaying(false);
+      utter.onerror = () => setPlaying(false);
+
+      setPlaying(true);
+      playSoftTone();
+      window.speechSynthesis.speak(utter);
     } else {
-      setPlaying((prev) => !prev);
+      playSoftTone();
+      setPlaying(true);
+      setTimeout(() => setPlaying(false), 4000);
     }
   }
 
   return (
-    <div className="threads-voice-player">
-      <button
-        type="button"
-        className="voice-play-circle"
-        onClick={handleToggle}
-        title={playing ? "Tạm dừng" : "Phát ghi âm"}
-      >
-        {playing ? "❚❚" : "▶"}
-      </button>
-      <div className="voice-player-mid">
-        <strong>🎙️ {voiceNote.label || "Ghi âm giọng nói"}</strong>
-        <div className={`voice-bars ${playing ? "playing" : ""}`}>
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
+    <div className="threads-voice-wrap">
+      <div className="threads-voice-player">
+        <button
+          type="button"
+          className="voice-play-circle"
+          onClick={handleToggle}
+          title={playing ? "Dừng phát" : "Bấm để nghe âm thanh"}
+        >
+          {playing ? "❚❚" : "▶"}
+        </button>
+        <div className="voice-player-mid">
+          <strong>🎙️ {voiceNote.label || "Ghi âm giọng nói"}</strong>
+          <div className={`voice-bars ${playing ? "playing" : ""}`}>
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+            <span />
+          </div>
         </div>
+        <span className="voice-duration-pill">
+          {playing ? "🔊 Đang phát" : voiceNote.duration}
+        </span>
+        {voiceNote.audioUrl && (
+          <audio
+            ref={audioRef}
+            src={voiceNote.audioUrl}
+            onEnded={() => setPlaying(false)}
+          />
+        )}
       </div>
-      <span className="voice-duration-pill">{voiceNote.duration}</span>
-      {voiceNote.audioUrl && (
-        <audio
-          ref={audioRef}
-          src={voiceNote.audioUrl}
-          onEnded={() => setPlaying(false)}
-        />
+
+      {/* Hiện phụ đề lời thoại khi đang phát bài Voice mẫu */}
+      {playing && voiceNote.script && (
+        <p className="voice-live-subtitle">🔊 "{voiceNote.script}"</p>
       )}
     </div>
   );

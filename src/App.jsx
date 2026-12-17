@@ -162,10 +162,15 @@ function App() {
         const nextImg = isUserImg ? post.image : sample.image;
         const nextA = sample.videoFrameA || post.videoFrameA;
         const nextB = sample.videoFrameB || post.videoFrameB;
+        const nextVoice =
+          sample.voiceNote && post.voiceNote && !post.voiceNote.script
+            ? { ...post.voiceNote, script: sample.voiceNote.script }
+            : post.voiceNote;
         if (
           nextImg !== post.image ||
           nextA !== post.videoFrameA ||
-          nextB !== post.videoFrameB
+          nextB !== post.videoFrameB ||
+          nextVoice !== post.voiceNote
         ) {
           changed = true;
           return {
@@ -173,6 +178,7 @@ function App() {
             image: nextImg,
             videoFrameA: nextA,
             videoFrameB: nextB,
+            voiceNote: nextVoice,
           };
         }
         return post;

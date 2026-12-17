@@ -48,7 +48,7 @@ export const CLASS_FRIENDS = [
     avatarBg: "linear-gradient(135deg, #06b6d4, #2563eb)",
     status: "Vừa xong bài lab",
     online: true,
-    followsMe: true, // Follow chéo -> Bạn bè 🤝
+    followsMe: false, // Follow chéo -> Bạn bè 🤝
   },
   {
     id: "hoai-nam",
@@ -287,6 +287,8 @@ export const INITIAL_POSTS = [
     voiceNote: {
       duration: "0:15",
       label: "Bí quyết cày deadline tỉnh táo 100%",
+      script:
+        "Hello cả lớp nha! Bí quyết cày deadline không buồn ngủ của mình là học 25 phút nghỉ 5 phút, uống thêm một ly trà sữa ít đường và bật nhạc lo-fi chill, đảm bảo tỉnh táo 100% luôn!",
       audioUrl: "",
     },
     comments: [
