@@ -1,54 +1,83 @@
-// Mục Tìm kiếm & Khám phá kiểu Instagram (kính lúp ở thanh đáy): tìm kiếm tức thì, lọc, danh sách lớp & lưới ảnh khám phá
+/* ============================================================================
+   FILE: src/components/ExplorePanel.jsx — MỤC TÌM KIẾM & KHÁM PHÁ (KÍNH LÚP)
+   Gồm 3 khối chính:
+   - [KHỐI 1] Ô tìm kiếm + Lọc + Lịch sử tìm kiếm gần đây (localStorage) + Đề xuất Đang hot kiểu TikTok
+   - [KHỐI 2] Tài khoản gợi ý với nút Follow / Follow lại / Đang follow / 🤝 Bạn bè kiểu TikTok
+   - [KHỐI 3] Lưới khám phá bài viết chuẩn Instagram Explore
+   ============================================================================ */
+
+const HOT_SEARCHES = [
+  { query: "#React", label: "React + Vite học lập trình web", hot: true },
+  { query: "#Sunset", label: "Hoàng hôn sân thượng AI Reel", hot: true },
+  { query: "#VoiceNote", label: "Đăng Voice chuẩn Threads", hot: true },
+  { query: "#StudySetup", label: "Góc học tập pastel cực xinh", hot: false },
+  { query: "#TraSua", label: "Trà sữa trân châu đường đen", hot: false },
+  { query: "#LoFi", label: "Playlist Lo-fi cày deadline", hot: false },
+];
 
 function ExplorePanel({
   friends,
+  followingIds,
+  showActivityStatus,
   posts,
   filteredPosts,
   searchQuery,
+  recentSearches,
   onSearchChange,
+  onCommitSearch,
+  onRemoveSearchHistory,
+  onClearSearchHistory,
   sortBy,
   onSortChange,
   selectedAuthorId,
   onSelectAuthor,
   onClearFilter,
-  activeChatFriendId,
-  onOpenChat,
+  onToggleFollow,
   onViewPostInHome,
 }) {
-  const totalLikes = posts.reduce((sum, p) => sum + p.likes, 0);
-  const totalComments = posts.reduce(
-    (sum, p) =>
-      sum +
-      p.comments.reduce(
-        (cSum, c) => cSum + 1 + (c.replies ? c.replies.length : 0),
-        0
-      ),
-    0
-  );
-
   const hasFilter = Boolean(
     searchQuery.trim() || selectedAuthorId || sortBy !== "newest"
   );
 
+  function getFollowLabel(user) {
+    const iFollow = followingIds.includes(user.id);
+    if (iFollow && user.followsMe) return "🤝 Bạn bè";
+    if (iFollow) return "✓ Đang follow";
+    if (user.followsMe) return "Follow lại";
+    return "+ Follow";
+  }
+
+  function handleSearchSubmit(e) {
+    e.preventDefault();
+    if (!searchQuery.trim()) return;
+    onCommitSearch(searchQuery.trim());
+  }
+
+  function handlePickSuggestion(term) {
+    onSearchChange(term);
+    onCommitSearch(term);
+  }
+
   return (
     <section className="explore-tab-section">
-      {/* 1. Ô tìm kiếm kiểu Instagram + Bộ lọc */}
+      {/* 1. Thanh tìm kiếm + Lịch sử tìm kiếm cũ + Đề xuất đang hot giống TikTok */}
       <div className="panel-card explore-card">
-        <div className="search-header-row">
-          <h2 className="section-title">🔍 Tìm kiếm & Khám phá</h2>
+        <form className="search-input-form" onSubmit={handleSearchSubmit}>
+          <input
+            type="text"
+            placeholder="Tìm kiếm bài viết, người dùng hoặc #hashtag..."
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+          />
+          <button type="submit" className="btn-primary">
+            Tìm
+          </button>
           {hasFilter && (
-            <button type="button" className="btn-mini" onClick={onClearFilter}>
-              ✕ Xóa lọc
+            <button type="button" className="btn-ghost" onClick={onClearFilter}>
+              ✕
             </button>
           )}
-        </div>
-
-        <input
-          type="text"
-          placeholder="Tìm theo tên bạn bè hoặc nội dung bài viết..."
-          value={searchQuery}
-          onChange={(e) => onSearchChange(e.target.value)}
-        />
+        </form>
 
         <div className="sort-pills">
           <button
@@ -63,78 +92,126 @@ function ExplorePanel({
             className={`sort-pill ${sortBy === "popular" ? "active" : ""}`}
             onClick={() => onSortChange("popular")}
           >
-            Nhiều thích nhất
+            Nhiều tương tác
           </button>
           <button
             type="button"
             className={`sort-pill ${sortBy === "photos" ? "active" : ""}`}
             onClick={() => onSortChange("photos")}
           >
-            Chỉ bài có ảnh
+            Có ảnh / Video
           </button>
+        </div>
+
+        {/* Lịch sử tìm kiếm cũ (lưu trong localStorage) */}
+        {recentSearches.length > 0 && (
+          <div className="search-history-block">
+            <div className="search-sub-head">
+              <span>🕒 Tìm kiếm gần đây</span>
+              <button
+                type="button"
+                className="btn-link"
+                onClick={onClearSearchHistory}
+              >
+                Xóa tất cả
+              </button>
+            </div>
+            <div className="history-chips-row">
+              {recentSearches.map((term) => (
+                <div key={term} className="history-chip">
+                  <button
+                    type="button"
+                    className="history-chip-text"
+                    onClick={() => handlePickSuggestion(term)}
+                  >
+                    🕒 {term}
+                  </button>
+                  <button
+                    type="button"
+                    className="history-chip-del"
+                    onClick={() => onRemoveSearchHistory(term)}
+                    title="Xóa khỏi lịch sử"
+                  >
+                    ×
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Đề xuất tìm kiếm đang hot giống TikTok */}
+        <div className="tiktok-hot-block">
+          <div className="search-sub-head">
+            <span>🔥 Bạn có thể thích (Đang hot)</span>
+          </div>
+          <div className="tiktok-hot-grid">
+            {HOT_SEARCHES.map((item) => (
+              <button
+                key={item.query}
+                type="button"
+                className={`tiktok-hot-item ${
+                  searchQuery.toLowerCase() === item.query.toLowerCase()
+                    ? "active"
+                    : ""
+                }`}
+                onClick={() => handlePickSuggestion(item.query)}
+              >
+                <span className={`hot-dot ${item.hot ? "fire" : ""}`}>
+                  {item.hot ? "🔥" : "•"}
+                </span>
+                <span className="hot-label">{item.label}</span>
+                {item.hot && <span className="hot-badge">HOT</span>}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
-      {/* 2. Thống kê nhanh & Thành viên lớp học */}
+      {/* 2. Gợi ý tài khoản (hệ thống Follow / Follow lại / Bạn bè giống TikTok) */}
       <div className="panel-card explore-card">
-        <h3 className="sub-heading">👥 Thành viên lớp học</h3>
-
-        <div className="mini-stats-row">
-          <div className="mini-stat-box">
-            <strong>{posts.length}</strong>
-            <span>Bài viết</span>
-          </div>
-          <div className="mini-stat-box">
-            <strong>{totalLikes}</strong>
-            <span>Lượt thích</span>
-          </div>
-          <div className="mini-stat-box">
-            <strong>{totalComments}</strong>
-            <span>Bình luận</span>
-          </div>
-        </div>
+        <h3 className="sub-heading">✨ Tài khoản gợi ý (Follow & Bạn bè)</h3>
 
         <div className="classmates-list">
-          {friends.map((friend) => {
-            const isFiltered = selectedAuthorId === friend.id;
-            const isChatting = activeChatFriendId === friend.id;
+          {friends.map((user) => {
+            const isFiltered = selectedAuthorId === user.id;
+            const iFollow = followingIds.includes(user.id);
 
             return (
               <div
-                key={friend.id}
-                className={`classmate-item ${
-                  isFiltered || isChatting ? "active" : ""
-                }`}
+                key={user.id}
+                className={`classmate-item ${isFiltered ? "active" : ""}`}
               >
                 <div
                   className="classmate-click-area"
-                  onClick={() => onSelectAuthor(isFiltered ? "" : friend.id)}
-                  title="Bấm vào tên để lọc bài viết của bạn này"
+                  onClick={() => onSelectAuthor(isFiltered ? "" : user.id)}
+                  title="Bấm vào tên để lọc bài viết của người này"
                 >
                   <div className="fb-chat-avatar-wrap">
                     <div
                       className="avatar-circle avatar-sm"
-                      style={{ background: friend.avatarBg }}
+                      style={{ background: user.avatarBg }}
                     >
-                      {friend.avatarText}
+                      {user.avatarText}
                     </div>
-                    {friend.online && <span className="fb-online-dot" />}
+                    {showActivityStatus && user.online && (
+                      <span className="fb-online-dot" />
+                    )}
                   </div>
                   <div className="classmate-info">
-                    <strong>{friend.name}</strong>
+                    <strong>{user.name}</strong>
                     <span>
-                      {isFiltered ? "Đang lọc bài viết" : friend.status}
+                      {isFiltered ? "Đang lọc bài viết" : user.handle}
                     </span>
                   </div>
                 </div>
 
                 <button
                   type="button"
-                  className="btn-mini classmate-msg-btn"
-                  onClick={() => onOpenChat(friend.id)}
-                  title={`Nhắn tin với ${friend.name}`}
+                  className={`btn-mini ${iFollow ? "" : "follow-accent-btn"}`}
+                  onClick={() => onToggleFollow(user.id)}
                 >
-                  💬 Nhắn tin
+                  {getFollowLabel(user)}
                 </button>
               </div>
             );
@@ -142,11 +219,11 @@ function ExplorePanel({
         </div>
       </div>
 
-      {/* 3. Lưới khám phá bài viết kiểu Instagram Explore */}
+      {/* 3. Lưới khám phá kiểu Instagram Explore */}
       <div className="panel-card explore-card">
         <div className="search-header-row">
           <h3 className="sub-heading">
-            ✨ Kết quả khám phá ({filteredPosts.length} bài viết)
+            🖼️ Khám phá ({filteredPosts.length} bài viết)
           </h3>
         </div>
 
@@ -169,8 +246,14 @@ function ExplorePanel({
                 ) : (
                   <div className="ig-explore-text-tile">
                     <strong>{post.author}</strong>
-                    <p>{post.content}</p>
+                    <p>
+                      {post.voiceNote ? "🎙️ " : ""}
+                      {post.content}
+                    </p>
                   </div>
+                )}
+                {post.mediaType === "ai-video" && (
+                  <span className="tile-video-badge">▶</span>
                 )}
                 <div className="ig-explore-tile-overlay">
                   <span>❤️ {post.likes}</span>

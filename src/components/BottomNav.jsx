@@ -1,4 +1,12 @@
-// Thanh điều hướng cố định ở đáy màn hình với 5 icon SVG chuẩn Instagram (outline khi thường, filled khi active)
+/* ============================================================================
+   FILE: src/components/BottomNav.jsx — THANH ĐIỀU HƯỚNG 5 ICON Ở ĐÁY MÀN HÌNH
+   Gồm 5 mục chuẩn Instagram:
+   1. home     — Trang chủ (icon ngôi nhà)
+   2. search   — Tìm kiếm (icon kính lúp)
+   3. reels    — Video ngắn (icon cuộn phim Reels)
+   4. activity — Thông báo hoạt động (icon trái tim + số chưa đọc)
+   5. profile  — Trang cá nhân (icon người cá nhân)
+   ============================================================================ */
 
 function BottomNav({ activeTab, onChangeTab, unreadCount }) {
   const items = [

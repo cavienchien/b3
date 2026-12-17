@@ -1,4 +1,14 @@
-// Dữ liệu mẫu khởi tạo cho MXH kèm bộ hình ảnh AI tích hợp sẵn trong dự án
+/* ============================================================================
+   FILE: src/data/mockSocialData.js — KHO DỮ LIỆU MẪU BAN ĐẦU CHO MINI SOCIAL
+   Mục lục nhanh (Ctrl + F để tìm):
+   - [MỤC 1] CLASS_FRIENDS & INITIAL_FOLLOWING_IDS (Danh sách người dùng & Follow/Bạn bè)
+   - [MỤC 2] INITIAL_STORIES (Stories chuẩn Instagram tận dụng 3 video AI)
+   - [MỤC 3] INITIAL_POSTS (12 bài viết đa chủ đề: ảnh, video AI, voice Threads, #hashtag)
+   - [MỤC 4] INITIAL_PROFILE (Thông tin hồ sơ CHÂU, tự bạch, sở thích, MY WALL)
+   - [MỤC 5] INITIAL_CONVERSATIONS (Hội thoại mẫu Instagram Direct)
+   - [MỤC 6] INITIAL_REELS (3 video ngắn AI 4 góc quay)
+   - [MỤC 7] INITIAL_ACTIVITIES (Thông báo hoạt động mẫu ban đầu)
+   ============================================================================ */
 import post1Img from "../assets/images/post1.jpg";
 import post2Img from "../assets/images/post2.jpg";
 import post3Img from "../assets/images/post3.jpg";
@@ -16,6 +26,7 @@ import reel2B from "../assets/images/reel2_b.jpg";
 import reel3A from "../assets/images/reel3_a.jpg";
 import reel3B from "../assets/images/reel3_b.jpg";
 
+// [MỤC 1] DANH SÁCH NGƯỜI DÙNG (hỗ trợ Follow / Follower / Bạn bè giống TikTok)
 export const CLASS_FRIENDS = [
   {
     id: "minh-anh",
@@ -26,6 +37,7 @@ export const CLASS_FRIENDS = [
     avatarBg: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
     status: "Đang code React",
     online: true,
+    followsMe: true, // Follow chéo với CHÂU -> Bạn bè 🤝
   },
   {
     id: "quoc-bao",
@@ -36,6 +48,7 @@ export const CLASS_FRIENDS = [
     avatarBg: "linear-gradient(135deg, #06b6d4, #2563eb)",
     status: "Vừa xong bài lab",
     online: true,
+    followsMe: true, // Follow chéo -> Bạn bè 🤝
   },
   {
     id: "hoai-nam",
@@ -46,6 +59,7 @@ export const CLASS_FRIENDS = [
     avatarBg: "linear-gradient(135deg, #f59e0b, #ef4444)",
     status: "Cà phê học bài",
     online: false,
+    followsMe: true, // Đang follow CHÂU -> hiện nút "Follow lại"
   },
   {
     id: "thu-ha",
@@ -54,8 +68,9 @@ export const CLASS_FRIENDS = [
     handle: "@thuha",
     avatarText: "TH",
     avatarBg: "linear-gradient(135deg, #ec4899, #8b5cf6)",
-    status: "Thích màu hồng",
+    status: "Yêu thích pastel",
     online: true,
+    followsMe: true, // Follow chéo -> Bạn bè 🤝
   },
   {
     id: "gia-huy",
@@ -64,11 +79,108 @@ export const CLASS_FRIENDS = [
     handle: "@giahuy",
     avatarText: "GH",
     avatarBg: "linear-gradient(135deg, #10b981, #0ea5e9)",
-    status: "Đang học nhóm ở sân trường",
+    status: "Đang quay vlog sân trường",
     online: true,
+    followsMe: false, // CHÂU đang follow 1 chiều -> "Đang follow"
+  },
+  {
+    id: "ngoc-linh",
+    name: "Đặng Ngọc Linh",
+    shortName: "Ngọc Linh",
+    handle: "@ngoclinh",
+    avatarText: "NL",
+    avatarBg: "linear-gradient(135deg, #f43f5e, #fb923c)",
+    status: "Review trà sữa & âm nhạc",
+    online: false,
+    followsMe: false, // Chưa follow nhau -> "+ Follow"
   },
 ];
 
+// Danh sách ID người dùng mà CHÂU đang follow ban đầu
+export const INITIAL_FOLLOWING_IDS = [
+  "minh-anh",
+  "quoc-bao",
+  "thu-ha",
+  "gia-huy",
+];
+
+// [MỤC 2] STORIES CHUẨN INSTAGRAM (tận dụng lại bộ video ngắn AI đã tạo)
+export const INITIAL_STORIES = [
+  {
+    id: "story-chau",
+    authorId: "chau",
+    author: "Tin của bạn",
+    fullName: "CHÂU",
+    avatarText: "C",
+    avatarImage: avatarChauImg,
+    avatarBg: "linear-gradient(135deg, #ff4fa3, #7c3aed)",
+    time: "15 phút trước",
+    caption: "Học React mỗi ngày cùng MINI SOCIAL ✨ #MiniSocial",
+    mediaType: "ai-video",
+    frameA: reel3A,
+    frameB: reel3B,
+    effect: "sparkle",
+    music: "Sunny Study Vlog Beats",
+  },
+  {
+    id: "story-1",
+    authorId: "minh-anh",
+    author: "Minh Anh",
+    fullName: "Nguyễn Minh Anh",
+    avatarText: "MA",
+    avatarBg: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
+    time: "32 phút trước",
+    caption: "Trời mưa ngoài cửa sổ + ly matcha nóng cày code ☕🌧️",
+    mediaType: "ai-video",
+    frameA: reel1A,
+    frameB: reel1B,
+    effect: "rain",
+    music: "Rainy Night Lo-fi",
+  },
+  {
+    id: "story-2",
+    authorId: "thu-ha",
+    author: "Thu Hà",
+    fullName: "Phạm Thu Hà",
+    avatarText: "TH",
+    avatarBg: "linear-gradient(135deg, #ec4899, #8b5cf6)",
+    time: "1 giờ trước",
+    caption: "Hoàng hôn sân thượng hôm nay quá xịn luôn mọi người ơi 🌆💜",
+    mediaType: "ai-video",
+    frameA: reel2A,
+    frameB: reel2B,
+    effect: "sunset",
+    music: "Cotton Candy Twilight",
+  },
+  {
+    id: "story-3",
+    authorId: "gia-huy",
+    author: "Gia Huy",
+    fullName: "Võ Gia Huy",
+    avatarText: "GH",
+    avatarBg: "linear-gradient(135deg, #10b981, #0ea5e9)",
+    time: "2 giờ trước",
+    caption: "Học nhóm ngoài sân trường nắng đẹp cực kỳ 🚀",
+    mediaType: "image",
+    frameA: post5Img,
+    music: "Campus Acoustic Chill",
+  },
+  {
+    id: "story-4",
+    authorId: "quoc-bao",
+    author: "Quốc Bảo",
+    fullName: "Trần Quốc Bảo",
+    avatarText: "QB",
+    avatarBg: "linear-gradient(135deg, #06b6d4, #2563eb)",
+    time: "3 giờ trước",
+    caption: "Hoàn thành xong Component đầu tiên trong ngày 🧩",
+    mediaType: "image",
+    frameA: post2Img,
+    music: "Focus Synthwave",
+  },
+];
+
+// [MỤC 3] 12 BÀI VIẾT ĐA CHỦ ĐỀ (Ảnh, Video AI, Voice Threads, #hashtag)
 export const INITIAL_POSTS = [
   {
     id: 1,
@@ -77,19 +189,20 @@ export const INITIAL_POSTS = [
     avatarText: "MA",
     avatarBg: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
     time: "08:30",
-    content: "Hôm nay bắt đầu học React!",
-    likes: 4,
-    liked: false,
+    topic: "Lập trình",
+    content: "Hôm nay bắt đầu học React + Vite! Cảm giác chia nhỏ Component rồi ghép lại thật sự rất cuốn.",
+    hashtags: ["#React", "#Vite", "#LapTrinhWeb"],
+    likes: 14,
+    myReaction: "",
+    reactionSummary: ["❤️", "👍"],
+    saved: false,
     image: post1Img,
-    cardBg: "linear-gradient(135deg, #1d4ed8, #7c3aed)",
-    cardEmoji: "⚛️",
-    cardLabel: "Day 1 với React + Vite",
     comments: [
       {
         id: 101,
         author: "CHÂU",
         time: "08:32",
-        text: "Cố lên nha, React cuốn lắm!",
+        text: "Cố lên nha, React học càng sâu càng thích!",
         replies: [
           {
             id: 1011,
@@ -103,94 +216,249 @@ export const INITIAL_POSTS = [
   },
   {
     id: 2,
-    authorId: "quoc-bao",
-    author: "Trần Quốc Bảo",
-    avatarText: "QB",
-    avatarBg: "linear-gradient(135deg, #06b6d4, #2563eb)",
-    time: "09:15",
-    content: "Mình vừa tạo Component đầu tiên.",
-    likes: 7,
-    liked: false,
-    image: post2Img,
-    cardBg: "linear-gradient(135deg, #0f766e, #0284c7)",
-    cardEmoji: "🧩",
-    cardLabel: "First Component Done",
+    authorId: "thu-ha",
+    author: "Phạm Thu Hà",
+    avatarText: "TH",
+    avatarBg: "linear-gradient(135deg, #ec4899, #8b5cf6)",
+    time: "09:05",
+    topic: "Video AI",
+    content: "Quay nhanh đoạn video hoàng hôn chuyển tím trên sân thượng sau giờ học. Mọi người bấm vào xem thử nha ✨",
+    hashtags: ["#Sunset", "#ChillVibes", "#AIReel"],
+    likes: 27,
+    myReaction: "",
+    reactionSummary: ["❤️", "😮"],
+    saved: false,
+    mediaType: "ai-video",
+    image: reel2A,
+    videoFrameA: reel2A,
+    videoFrameB: reel2B,
+    videoEffect: "sunset",
+    videoDuration: "0:12",
     comments: [
       {
-        id: 102,
-        author: "Lê Hoài Nam",
-        time: "09:18",
-        text: "Xịn quá bro!",
+        id: 201,
+        author: "Võ Gia Huy",
+        time: "09:10",
+        text: "Màu hoàng hôn đỉnh quá luôn!",
         replies: [],
       },
     ],
   },
   {
     id: 3,
-    authorId: "hoai-nam",
-    author: "Lê Hoài Nam",
-    avatarText: "HN",
-    avatarBg: "linear-gradient(135deg, #f59e0b, #ef4444)",
-    time: "10:00",
-    content: "Props giúp tái sử dụng giao diện.",
-    likes: 2,
-    liked: false,
-    image: post3Img,
-    cardBg: "linear-gradient(135deg, #b45309, #be123c)",
-    cardEmoji: "📦",
-    cardLabel: "Reusable UI with Props",
-    comments: [],
+    authorId: "quoc-bao",
+    author: "Trần Quốc Bảo",
+    avatarText: "QB",
+    avatarBg: "linear-gradient(135deg, #06b6d4, #2563eb)",
+    time: "09:20",
+    topic: "UI/UX",
+    content: "Mình vừa tạo Component đầu tiên và thử phối màu pastel cho giao diện. Trông tối giản mà dễ nhìn hẳn!",
+    hashtags: ["#UIUX", "#Frontend", "#Component"],
+    likes: 11,
+    myReaction: "",
+    reactionSummary: ["👍", "❤️"],
+    saved: false,
+    image: post2Img,
+    comments: [
+      {
+        id: 102,
+        author: "Lê Hoài Nam",
+        time: "09:25",
+        text: "Xịn quá bro!",
+        replies: [],
+      },
+    ],
   },
   {
     id: 4,
-    authorId: "thu-ha",
-    author: "Phạm Thu Hà",
-    avatarText: "TH",
-    avatarBg: "linear-gradient(135deg, #ec4899, #8b5cf6)",
-    time: "11:20",
-    content: "State thay đổi, giao diện cập nhật.",
-    likes: 9,
-    liked: false,
-    image: post4Img,
-    cardBg: "linear-gradient(135deg, #be185d, #6d28d9)",
-    cardEmoji: "✨",
-    cardLabel: "React State Magic",
+    authorId: "ngoc-linh",
+    author: "Đặng Ngọc Linh",
+    avatarText: "NL",
+    avatarBg: "linear-gradient(135deg, #f43f5e, #fb923c)",
+    time: "09:50",
+    topic: "Voice Threads",
+    content: "Gửi nhanh một đoạn voice 15 giây chia sẻ bí quyết ôn bài không buồn ngủ kiểu Threads nè 🎙️",
+    hashtags: ["#VoiceNote", "#ThreadsVibe", "#HocTap"],
+    likes: 19,
+    myReaction: "",
+    reactionSummary: ["😆", "❤️"],
+    saved: false,
+    image: "",
+    voiceNote: {
+      duration: "0:15",
+      label: "Bí quyết cày deadline tỉnh táo 100%",
+      audioUrl: "",
+    },
     comments: [
       {
-        id: 103,
-        author: "Nguyễn Minh Anh",
-        time: "11:25",
-        text: "Chuẩn bài luôn!",
+        id: 401,
+        author: "Phạm Thu Hà",
+        time: "09:55",
+        text: "Giọng dễ thương quá trời, áp dụng liền!",
         replies: [],
       },
     ],
   },
   {
     id: 5,
+    authorId: "hoai-nam",
+    author: "Lê Hoài Nam",
+    avatarText: "HN",
+    avatarBg: "linear-gradient(135deg, #f59e0b, #ef4444)",
+    time: "10:15",
+    topic: "Cà phê",
+    content: "Props giúp tái sử dụng giao diện siêu gọn. Sáng nay ra quán quen làm ly bạc xỉu ngồi code hết bài lab.",
+    hashtags: ["#CafeHocBai", "#Props", "#Chill"],
+    likes: 9,
+    myReaction: "",
+    reactionSummary: ["👍", "❤️"],
+    saved: false,
+    image: post3Img,
+    comments: [],
+  },
+  {
+    id: 6,
+    authorId: "minh-anh",
+    author: "Nguyễn Minh Anh",
+    avatarText: "MA",
+    avatarBg: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
+    time: "11:00",
+    topic: "Video AI",
+    content: "Đêm mưa ngồi code bên cửa sổ nghe tiếng mưa rơi nhẹ cực kỳ tập trung 🌧️💻",
+    hashtags: ["#RainyNight", "#CodingVlog", "#LoFi"],
+    likes: 31,
+    myReaction: "",
+    reactionSummary: ["❤️", "😮"],
+    saved: false,
+    mediaType: "ai-video",
+    image: reel1A,
+    videoFrameA: reel1A,
+    videoFrameB: reel1B,
+    videoEffect: "rain",
+    videoDuration: "0:12",
+    comments: [],
+  },
+  {
+    id: 7,
+    authorId: "thu-ha",
+    author: "Phạm Thu Hà",
+    avatarText: "TH",
+    avatarBg: "linear-gradient(135deg, #ec4899, #8b5cf6)",
+    time: "11:30",
+    topic: "Góc học tập",
+    content: "State thay đổi, giao diện cập nhật tức thì! Dọn lại góc bàn học tông hồng tím cho có thêm động lực.",
+    hashtags: ["#StudySetup", "#ReactState", "#Aesthetic"],
+    likes: 22,
+    myReaction: "",
+    reactionSummary: ["❤️", "😮"],
+    saved: false,
+    image: post4Img,
+    comments: [
+      {
+        id: 103,
+        author: "Nguyễn Minh Anh",
+        time: "11:35",
+        text: "Bàn học nhìn mê thật sự!",
+        replies: [],
+      },
+    ],
+  },
+  {
+    id: 8,
     authorId: "gia-huy",
     author: "Võ Gia Huy",
     avatarText: "GH",
     avatarBg: "linear-gradient(135deg, #10b981, #0ea5e9)",
     time: "13:45",
-    content: "Cùng xây dựng MXH Mini với cả lớp nào!",
-    likes: 3,
-    liked: false,
+    topic: "Hoạt động lớp",
+    content: "Cùng xây dựng MINI SOCIAL với cả lớp ngoài sân trường nắng đẹp nào!",
+    hashtags: ["#Teamwork", "#MiniSocial", "#SinhVienIT"],
+    likes: 16,
+    myReaction: "",
+    reactionSummary: ["👍", "😆"],
+    saved: false,
     image: post5Img,
-    cardBg: "linear-gradient(135deg, #059669, #0284c7)",
-    cardEmoji: "🚀",
-    cardLabel: "Teamwork Lớp Ứng dụng Web",
     comments: [
       {
         id: 104,
         author: "Phạm Thu Hà",
         time: "13:50",
-        text: "Giao diện sáng đẹp quá luôn!",
+        text: "Đội hình chất lượng cao luôn!",
         replies: [],
       },
     ],
   },
+  {
+    id: 9,
+    authorId: "ngoc-linh",
+    author: "Đặng Ngọc Linh",
+    avatarText: "NL",
+    avatarBg: "linear-gradient(135deg, #f43f5e, #fb923c)",
+    time: "15:10",
+    topic: "Ẩm thực",
+    content: "Tự thưởng ly trà sữa trân châu đường đen full topping sau khi fix xong lỗi CSS 🧋✨",
+    hashtags: ["#TraSua", "#Foodie", "#FixBug"],
+    likes: 25,
+    myReaction: "",
+    reactionSummary: ["❤️", "😆"],
+    saved: false,
+    image: wall1Img,
+    comments: [],
+  },
+  {
+    id: 10,
+    authorId: "hoai-nam",
+    author: "Lê Hoài Nam",
+    avatarText: "HN",
+    avatarBg: "linear-gradient(135deg, #f59e0b, #ef4444)",
+    time: "17:20",
+    topic: "Âm nhạc",
+    content: "Đeo tai nghe bật playlist Lo-fi chill cuối chiều. Ai có bài nhạc học bài hay gợi ý dưới bình luận với!",
+    hashtags: ["#Music", "#LoFi", "#Playlist"],
+    likes: 13,
+    myReaction: "",
+    reactionSummary: ["❤️", "👍"],
+    saved: false,
+    image: wall3Img,
+    comments: [],
+  },
+  {
+    id: 11,
+    authorId: "quoc-bao",
+    author: "Trần Quốc Bảo",
+    avatarText: "QB",
+    avatarBg: "linear-gradient(135deg, #06b6d4, #2563eb)",
+    time: "19:40",
+    topic: "Thư giãn",
+    content: "Cuối tuần sạc lại năng lượng trong căn phòng đầy ánh đèn dây ấm áp. Thứ Hai chiến tiếp đồ án!",
+    hashtags: ["#Weekend", "#Relax", "#Recharge"],
+    likes: 18,
+    myReaction: "",
+    reactionSummary: ["❤️", "😮"],
+    saved: false,
+    image: wall2Img,
+    comments: [],
+  },
+  {
+    id: 12,
+    authorId: "gia-huy",
+    author: "Võ Gia Huy",
+    avatarText: "GH",
+    avatarBg: "linear-gradient(135deg, #10b981, #0ea5e9)",
+    time: "22:15",
+    topic: "Động lực",
+    content: "Góc học khuya cùng đèn mặt trăng và tách cacao nóng. Chúc cả lớp hoàn thành bài thật xuất sắc 🌙🚀",
+    hashtags: ["#StudyMotivation", "#2AM", "#MiniSocial"],
+    likes: 29,
+    myReaction: "",
+    reactionSummary: ["❤️", "👍"],
+    saved: false,
+    image: wall4Img,
+    comments: [],
+  },
 ];
 
+// [MỤC 4] HỒ SƠ CÁ NHÂN PHONG CÁCH YOPE (CHÂU)
 export const INITIAL_PROFILE = {
   name: "CHÂU",
   handle: "@chaungocminhthu",
@@ -198,7 +466,6 @@ export const INITIAL_PROFILE = {
   avatarEmoji: "🌙",
   avatarImage: avatarChauImg,
   avatarBg: "linear-gradient(135deg, #ff4fa3, #7c3aed)",
-  wallTheme: "pink",
   statusBubble: "hello i'm here",
   bios: [
     "Học chắc React mỗi ngày một chút",
@@ -285,6 +552,7 @@ export const INITIAL_PROFILE = {
   ],
 };
 
+// [MỤC 5] LỊCH SỬ HỘI THOẠI MẪU INSTAGRAM DIRECT
 export const INITIAL_CONVERSATIONS = {
   "minh-anh": [
     {
@@ -297,7 +565,7 @@ export const INITIAL_CONVERSATIONS = {
     {
       id: "m2",
       sender: "me",
-      text: "Mình đang nâng cấp giao diện MXH nè!",
+      text: "Mình đang nâng cấp MINI SOCIAL nè!",
       time: "08:37",
       reaction: "❤️",
     },
@@ -315,7 +583,7 @@ export const INITIAL_CONVERSATIONS = {
     {
       id: "m4",
       sender: "them",
-      text: "Giao diện sáng + nền bầu trời nhìn xịn ghê á!",
+      text: "Giao diện MINI SOCIAL nhìn xịn như Instagram thật luôn á!",
       time: "10:12",
       reaction: "",
     },
@@ -338,8 +606,18 @@ export const INITIAL_CONVERSATIONS = {
       reaction: "",
     },
   ],
+  "ngoc-linh": [
+    {
+      id: "m7",
+      sender: "them",
+      text: "Châu thử tính năng đăng Voice kiểu Threads chưa, vui lắm!",
+      time: "14:05",
+      reaction: "❤️",
+    },
+  ],
 };
 
+// [MỤC 6] 3 VIDEO NGẮN AI (REELS)
 export const INITIAL_REELS = [
   {
     id: "reel-1",
@@ -391,34 +669,57 @@ export const INITIAL_REELS = [
   },
 ];
 
+// [MỤC 7] THÔNG BÁO HOẠT ĐỘNG GẦN ĐÂY MẪU
 export const INITIAL_ACTIVITIES = [
   {
     id: "act-1",
     actor: "Nguyễn Minh Anh",
-    friendId: "minh-anh",
     icon: "💬",
     avatarBg: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
     message: "đã trả lời bình luận của bạn trong bài viết React.",
+    detailNote:
+      'Nguyễn Minh Anh đã phản hồi: "Cảm ơn Châu nhiều nha!" trong bài viết #React #Vite.',
+    targetTab: "home",
+    targetPostId: 1,
+    previewImage: post1Img,
     time: "5 phút trước",
     read: false,
   },
   {
     id: "act-2",
     actor: "Phạm Thu Hà",
-    friendId: "thu-ha",
     icon: "❤️",
     avatarBg: "linear-gradient(135deg, #ec4899, #8b5cf6)",
     message: "đã thả cảm xúc Yêu thích cho ảnh trên MY WALL của bạn.",
+    detailNote:
+      'Phạm Thu Hà đã thích ảnh "Đi trà sữa sau giờ học" trên tường kỷ niệm MY WALL.',
+    targetTab: "profile",
+    previewImage: wall1Img,
     time: "18 phút trước",
     read: false,
   },
   {
     id: "act-3",
-    actor: "Trần Quốc Bảo",
-    friendId: "quoc-bao",
-    icon: "👍",
-    avatarBg: "linear-gradient(135deg, #06b6d4, #2563eb)",
-    message: "đã gửi cho bạn một tin nhắn mới.",
+    actor: "Lê Hoài Nam",
+    icon: "👤",
+    avatarBg: "linear-gradient(135deg, #f59e0b, #ef4444)",
+    message: "đã bắt đầu follow bạn trên MINI SOCIAL.",
+    detailNote:
+      "Lê Hoài Nam đang follow bạn. Follow lại để cả hai trở thành Bạn bè giống trên TikTok!",
+    targetTab: "profile",
+    time: "40 phút trước",
+    read: false,
+  },
+  {
+    id: "act-4",
+    actor: "Võ Gia Huy",
+    icon: "🎬",
+    avatarBg: "linear-gradient(135deg, #10b981, #0ea5e9)",
+    message: "vừa đăng một video ngắn AI mới trong mục Reels.",
+    detailNote:
+      '"Study Vlog cùng trà sữa trân châu đường đen cực cháy 🧋💻" — bấm Xem nội dung để mở ngay.',
+    targetTab: "reels",
+    previewImage: reel3A,
     time: "1 giờ trước",
     read: true,
   },

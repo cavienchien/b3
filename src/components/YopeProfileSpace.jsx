@@ -1,3 +1,11 @@
+/* ============================================================================
+   FILE: src/components/YopeProfileSpace.jsx — TRANG CÁ NHÂN PHONG CÁCH YOPE
+   Gồm 3 phần chính:
+   - [PHẦN 1] Cosmic Hero: Trạng thái hoạt động (Đang hoạt động / Đã tắt), nút Sửa hồ sơ,
+              nút mở Trang Cài đặt riêng (⚙️), đổi Avatar từ máy, thống kê Follow/Follower/Bạn bè kiểu TikTok
+   - [PHẦN 2] Tự bạch động lực học tập & Lưới sở thích (+ Thêm sở thích)
+   - [PHẦN 3] Tab chuyển đổi giữa MY WALL (tải ảnh, phóng to Lightbox, sticker, xóa) & Bài viết đã lưu
+   ============================================================================ */
 import { useState } from "react";
 
 const INTEREST_GRADIENTS = [
@@ -9,19 +17,20 @@ const INTEREST_GRADIENTS = [
 
 const WALL_STICKERS = ["", "✨", "🦋", "🎀", "💖", "🔥"];
 
-// Trang cá nhân phong cách Yope + mục Cài đặt riêng của người dùng để đổi nền Trắng / Đen
+// Trang cá nhân: hệ thống Follow & Bạn bè giống TikTok (Đang follow / Follower / Bạn bè), trạng thái hoạt động, nút mở trang Cài đặt riêng
 function YopeProfileSpace({
   profile,
+  friends,
+  followingIds,
   savedPosts,
-  theme,
-  onChangeTheme,
+  showActivityStatus,
+  onToggleFollow,
+  onOpenSettings,
+  onOpenDirect,
   onUpdateProfile,
   onToggleSavePost,
-  onResetData,
 }) {
   const [isEditing, setIsEditing] = useState(false);
-  const [showSettings, setShowSettings] = useState(false);
-
   const [nameInput, setNameInput] = useState(profile.name);
   const [statusInput, setStatusInput] = useState(profile.statusBubble);
   const [biosText, setBiosText] = useState(profile.bios.join("\n"));
@@ -35,17 +44,28 @@ function YopeProfileSpace({
   const [viewAllWall, setViewAllWall] = useState(false);
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
 
+  // Modal danh sách Follow / Follower / Bạn bè giống TikTok
+  const [socialModalTab, setSocialModalTab] = useState(null); // null | "following" | "followers" | "friends"
+
+  const followingList = friends.filter((f) => followingIds.includes(f.id));
+  const followersList = friends.filter((f) => f.followsMe);
+  const mutualFriendsList = friends.filter(
+    (f) => f.followsMe && followingIds.includes(f.id)
+  );
+
+  function getFollowLabel(user) {
+    const iFollow = followingIds.includes(user.id);
+    if (iFollow && user.followsMe) return "🤝 Bạn bè";
+    if (iFollow) return "✓ Đang follow";
+    if (user.followsMe) return "Follow lại";
+    return "+ Follow";
+  }
+
   function handleStartEdit() {
     setNameInput(profile.name);
     setStatusInput(profile.statusBubble);
     setBiosText(profile.bios.join("\n"));
-    setShowSettings(false);
     setIsEditing(true);
-  }
-
-  function handleToggleSettings() {
-    setIsEditing(false);
-    setShowSettings((prev) => !prev);
   }
 
   function handleSaveProfile(e) {
@@ -150,6 +170,13 @@ function YopeProfileSpace({
     onUpdateProfile({ ...profile, wallPhotos: updatedPhotos });
   }
 
+  const activeSocialList =
+    socialModalTab === "following"
+      ? followingList
+      : socialModalTab === "followers"
+      ? followersList
+      : mutualFriendsList;
+
   return (
     <section className="yope-space">
       {/* 1. COSMIC HERO SECTION */}
@@ -158,22 +185,36 @@ function YopeProfileSpace({
         <div className="cosmic-planet planet-two" />
 
         <div className="hero-top-actions">
-          <button
-            type="button"
-            className="btn-ghost hero-edit-btn"
-            onClick={() => (isEditing ? setIsEditing(false) : handleStartEdit())}
+          {/* Trạng thái hoạt động y chang Instagram thật */}
+          <span
+            className={`activity-status-pill ${
+              showActivityStatus ? "online" : "offline"
+            }`}
           >
-            {isEditing ? "Đóng chỉnh sửa" : "✏️ Tuỳ chỉnh hồ sơ"}
-          </button>
+            <span className="status-led" />
+            {showActivityStatus ? "Đang hoạt động" : "Đã tắt trạng thái"}
+          </span>
 
-          {/* Mục Cài đặt riêng trong Trang cá nhân (chỉ chủ tài khoản chỉnh được nền Trắng / Đen) */}
-          <button
-            type="button"
-            className={`btn-ghost hero-edit-btn ${showSettings ? "active" : ""}`}
-            onClick={handleToggleSettings}
-          >
-            ⚙️ Cài đặt
-          </button>
+          <div className="hero-right-btns">
+            <button
+              type="button"
+              className="btn-ghost hero-edit-btn"
+              onClick={() =>
+                isEditing ? setIsEditing(false) : handleStartEdit()
+              }
+            >
+              {isEditing ? "Đóng sửa" : "✏️ Sửa hồ sơ"}
+            </button>
+
+            {/* Mở sang TRANG CÀI ĐẶT RIÊNG giống Instagram */}
+            <button
+              type="button"
+              className="btn-ghost hero-edit-btn"
+              onClick={onOpenSettings}
+            >
+              ⚙️ Cài đặt
+            </button>
+          </div>
         </div>
 
         <div className="hero-avatar-wrap">
@@ -187,6 +228,8 @@ function YopeProfileSpace({
               <span>{profile.avatarEmoji || profile.avatarText}</span>
             )}
           </div>
+
+          {showActivityStatus && <span className="hero-online-dot" />}
 
           <label
             className="avatar-upload-badge"
@@ -207,72 +250,34 @@ function YopeProfileSpace({
         <div className="neon-name-tag">{profile.name}</div>
         <p className="yope-handle">{profile.handle}</p>
 
-        <div className="hero-stats-bar">
-          <div>
-            <strong>{profile.wallPhotos.length}</strong>
-            <span>Ảnh kỷ niệm</span>
-          </div>
-          <div>
-            <strong>{profile.interests.length}</strong>
-            <span>Sở thích</span>
-          </div>
-          <div>
-            <strong>{savedPosts.length}</strong>
-            <span>Bài đã lưu</span>
-          </div>
+        {/* Thanh thống kê Follow & Bạn bè kiểu TikTok (bấm vào từng mục để xem & quản lý) */}
+        <div className="hero-stats-bar tiktok-stats">
+          <button
+            type="button"
+            className="hero-stat-btn"
+            onClick={() => setSocialModalTab("following")}
+          >
+            <strong>{followingList.length}</strong>
+            <span>Đang follow</span>
+          </button>
+          <button
+            type="button"
+            className="hero-stat-btn"
+            onClick={() => setSocialModalTab("followers")}
+          >
+            <strong>{followersList.length}</strong>
+            <span>Follower</span>
+          </button>
+          <button
+            type="button"
+            className="hero-stat-btn"
+            onClick={() => setSocialModalTab("friends")}
+          >
+            <strong>{mutualFriendsList.length}</strong>
+            <span>Bạn bè</span>
+          </button>
         </div>
 
-        {/* Bảng Cài đặt cá nhân: Chuyển nền Trắng / Đen & Đặt lại dữ liệu */}
-        {showSettings && (
-          <div className="profile-settings-panel">
-            <div className="settings-head">
-              <strong>⚙️ Cài đặt cá nhân</strong>
-              <span>Chỉ chủ tài khoản có thể tuỳ chỉnh giao diện</span>
-            </div>
-
-            <div className="theme-choice-grid">
-              <button
-                type="button"
-                className={`theme-choice-btn ${
-                  theme === "light" ? "selected" : ""
-                }`}
-                onClick={() => onChangeTheme("light")}
-              >
-                <span className="theme-swatch light" />
-                <div>
-                  <strong>☀️ Nền trắng</strong>
-                  <small>Giao diện sáng chuẩn Instagram</small>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                className={`theme-choice-btn ${
-                  theme === "dark" ? "selected" : ""
-                }`}
-                onClick={() => onChangeTheme("dark")}
-              >
-                <span className="theme-swatch dark" />
-                <div>
-                  <strong>🌙 Nền đen</strong>
-                  <small>Giao diện tối dịu mắt ban đêm</small>
-                </div>
-              </button>
-            </div>
-
-            <div className="settings-footer-row">
-              <button
-                type="button"
-                className="reset-btn"
-                onClick={onResetData}
-              >
-                ↺ Khôi phục dữ liệu mẫu ban đầu
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Form chỉnh sửa hồ sơ */}
         {isEditing && (
           <form className="yope-edit-form" onSubmit={handleSaveProfile}>
             <div className="edit-field">
@@ -306,7 +311,7 @@ function YopeProfileSpace({
         )}
       </div>
 
-      {/* 2. PHẦN TỰ BẠCH & SỞ THÍCH (2 CỘT) */}
+      {/* 2. PHẦN TỰ BẠCH & SỞ THÍCH */}
       <div className="bio-interest-grid">
         <div className="panel-card yope-bio-box">
           <h3 className="sub-heading">💭 Tự bạch của mình</h3>
@@ -391,11 +396,6 @@ function YopeProfileSpace({
         <div className="my-wall-section">
           <div className="wall-top-strip">
             <div className="wall-privacy-strip">🔒 khu vực chỉ bạn bè thấy</div>
-          </div>
-
-          <div className="wall-pin-bar">
-            📌 tóm tắt: góc lưu giữ kỷ niệm, góc học tập và hành trình chinh phục
-            React của {profile.name}
           </div>
 
           <div className="wall-header-row">
@@ -497,7 +497,7 @@ function YopeProfileSpace({
           {savedPosts.length === 0 ? (
             <p className="empty-saved-text">
               Chưa có bài viết nào được lưu. Hãy bấm nút <strong>🔖 Lưu</strong>{" "}
-              ở Bảng tin để lưu lại những bài hay nhé!
+              ở Trang chủ để lưu lại những bài hay nhé!
             </p>
           ) : (
             <div className="saved-posts-list">
@@ -527,6 +527,110 @@ function YopeProfileSpace({
               ))}
             </div>
           )}
+        </div>
+      )}
+
+      {/* Modal quản lý Follow / Follower / Bạn bè giống TikTok */}
+      {socialModalTab && (
+        <div
+          className="lightbox-overlay"
+          onClick={() => setSocialModalTab(null)}
+        >
+          <div
+            className="activity-detail-modal social-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="share-popover-head">
+              <strong>Kết nối của {profile.name}</strong>
+              <button
+                type="button"
+                className="ig-dropdown-close"
+                onClick={() => setSocialModalTab(null)}
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="social-modal-tabs">
+              <button
+                type="button"
+                className={socialModalTab === "following" ? "active" : ""}
+                onClick={() => setSocialModalTab("following")}
+              >
+                Đang follow ({followingList.length})
+              </button>
+              <button
+                type="button"
+                className={socialModalTab === "followers" ? "active" : ""}
+                onClick={() => setSocialModalTab("followers")}
+              >
+                Follower ({followersList.length})
+              </button>
+              <button
+                type="button"
+                className={socialModalTab === "friends" ? "active" : ""}
+                onClick={() => setSocialModalTab("friends")}
+              >
+                Bạn bè ({mutualFriendsList.length})
+              </button>
+            </div>
+
+            <div className="social-users-list">
+              {activeSocialList.length === 0 ? (
+                <p className="empty-saved-text">Danh sách đang trống.</p>
+              ) : (
+                activeSocialList.map((user) => {
+                  const isMutual =
+                    user.followsMe && followingIds.includes(user.id);
+                  return (
+                    <div key={user.id} className="social-user-row">
+                      <div className="fb-chat-avatar-wrap">
+                        <div
+                          className="avatar-circle avatar-sm"
+                          style={{ background: user.avatarBg }}
+                        >
+                          {user.avatarText}
+                        </div>
+                        {showActivityStatus && user.online && (
+                          <span className="fb-online-dot" />
+                        )}
+                      </div>
+                      <div className="classmate-info">
+                        <strong>{user.name}</strong>
+                        <span>{user.handle}</span>
+                      </div>
+                      <div className="social-row-actions">
+                        <button
+                          type="button"
+                          className={`btn-mini ${
+                            followingIds.includes(user.id)
+                              ? ""
+                              : "follow-accent-btn"
+                          }`}
+                          onClick={() => onToggleFollow(user.id)}
+                        >
+                          {getFollowLabel(user)}
+                        </button>
+                        {isMutual && (
+                          <button
+                            type="button"
+                            className="btn-mini"
+                            onClick={() => {
+                              setSocialModalTab(null);
+                              onOpenDirect(user.id);
+                            }}
+                            title="Nhắn tin với Bạn bè"
+                          >
+                            💬
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          </div>
         </div>
       )}
 

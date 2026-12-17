@@ -1,6 +1,15 @@
-import { useEffect, useState } from "react";
+/* ============================================================================
+   FILE: src/components/FeedInstagram.jsx — TRANG CHỦ BẢNG TIN MINI SOCIAL
+   Mục lục nhanh:
+   - VoiceNotePlayer : Khung phát ghi âm giọng nói kiểu Threads trên bài viết
+   - InlineAiVideo   : Khung phát video ngắn AI trực tiếp trên bảng tin
+   - PostCard        : Thẻ 1 bài viết (nội dung, #hashtag, ảnh/video, 5 cảm xúc ràng buộc 1 lần,
+                       nút Chia sẻ máy bay giấy + Sửa + Xóa ở góc trái dưới, Lưu ở góc phải,
+                       và cây bình luận trả lời kiểu Facebook)
+   - FeedInstagram   : Gồm (1) Thanh Stories, (2) Thanh đăng bài nhỏ gọn, (3) Danh sách bài viết
+   ============================================================================ */
+import { useEffect, useRef, useState } from "react";
 
-// Danh sách 5 cảm xúc kiểu Facebook (chọn 1 lần, sau đó bấm tiếp để tăng lượt thích +1)
 const REACTIONS = [
   { id: "like", emoji: "👍", label: "Thích", color: "#2563eb" },
   { id: "love", emoji: "❤️", label: "Yêu thích", color: "#e11d48" },
@@ -9,14 +18,14 @@ const REACTIONS = [
   { id: "sad", emoji: "😢", label: "Buồn", color: "#0284c7" },
 ];
 
-// Chuyển file ảnh từ máy sang Base64 để lưu được vào localStorage
-function readFileAsBase64(file, callback) {
-  const reader = new FileReader();
-  reader.onload = () => callback(reader.result);
-  reader.readAsDataURL(file);
-}
+const FILTER_CSS_MAP = {
+  none: "none",
+  warm: "sepia(0.25) saturate(1.25) contrast(1.05)",
+  pastel: "brightness(1.08) saturate(0.92) contrast(0.95)",
+  bw: "grayscale(1) contrast(1.12)",
+  vivid: "saturate(1.45) contrast(1.08)",
+};
 
-// Icon máy bay giấy chuẩn Instagram
 function PaperPlaneIcon() {
   return (
     <svg
@@ -36,16 +45,126 @@ function PaperPlaneIcon() {
   );
 }
 
-// Component PostCard (không hiện nút Nhắn tin trên bài; nút Chia sẻ máy bay giấy + Xóa nằm chung tầng góc trái dưới)
+// Khung phát Voice Note kiểu Threads trên bài viết
+function VoiceNotePlayer({ voiceNote }) {
+  const [playing, setPlaying] = useState(false);
+  const audioRef = useRef(null);
+
+  useEffect(() => {
+    if (!playing || voiceNote.audioUrl) return;
+    const timer = setTimeout(() => setPlaying(false), 5000);
+    return () => clearTimeout(timer);
+  }, [playing, voiceNote.audioUrl]);
+
+  function handleToggle() {
+    if (voiceNote.audioUrl && audioRef.current) {
+      if (playing) {
+        audioRef.current.pause();
+        setPlaying(false);
+      } else {
+        audioRef.current.play().catch(() => {});
+        setPlaying(true);
+      }
+    } else {
+      setPlaying((prev) => !prev);
+    }
+  }
+
+  return (
+    <div className="threads-voice-player">
+      <button
+        type="button"
+        className="voice-play-circle"
+        onClick={handleToggle}
+        title={playing ? "Tạm dừng" : "Phát ghi âm"}
+      >
+        {playing ? "❚❚" : "▶"}
+      </button>
+      <div className="voice-player-mid">
+        <strong>🎙️ {voiceNote.label || "Ghi âm giọng nói"}</strong>
+        <div className={`voice-bars ${playing ? "playing" : ""}`}>
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
+      </div>
+      <span className="voice-duration-pill">{voiceNote.duration}</span>
+      {voiceNote.audioUrl && (
+        <audio
+          ref={audioRef}
+          src={voiceNote.audioUrl}
+          onEnded={() => setPlaying(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+// Khung phát Video AI trực tiếp trên Bảng tin (tận dụng 2 khung hình dọc AI)
+function InlineAiVideo({ post, onDoubleClick }) {
+  const [playing, setPlaying] = useState(false);
+  const [secondScene, setSecondScene] = useState(false);
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setInterval(() => {
+      setSecondScene((prev) => !prev);
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [playing]);
+
+  return (
+    <div
+      className={`inline-ai-video ${playing ? "playing" : ""} effect-${
+        post.videoEffect || "sparkle"
+      }`}
+      onClick={() => setPlaying((p) => !p)}
+      onDoubleClick={onDoubleClick}
+      title="Bấm để phát / tạm dừng video AI"
+    >
+      <img
+        src={post.videoFrameA}
+        alt={post.content}
+        className={`reel-poster-img scene-a ${!secondScene ? "visible" : ""}`}
+      />
+      {post.videoFrameB && (
+        <img
+          src={post.videoFrameB}
+          alt={post.content}
+          className={`reel-poster-img scene-b ${secondScene ? "visible" : ""}`}
+        />
+      )}
+      <div className="reel-ambient-fx" aria-hidden="true" />
+      <div className="reel-overlay-gradient" />
+      <span className="inline-video-badge">
+        {playing ? "● Đang phát Video AI" : "▶ Video AI"} ·{" "}
+        {post.videoDuration || "0:12"}
+      </span>
+      {!playing && <div className="reel-play-btn">▶</div>}
+    </div>
+  );
+}
+
+// Component PostCard (ràng buộc 1 lượt tương tác/bài viết, có nút Sửa cho bài của mình, Share máy bay giấy + Xóa góc trái dưới)
 function PostCard({
   post,
   friends,
-  onLike,
+  isOwnPost,
+  showActivityStatus,
+  onReactPost,
+  onDoubleLike,
   onToggleSave,
   onAddComment,
   onAddReply,
+  onEditPost,
   onDeletePost,
   onSharePostToFriend,
+  onClickHashtag,
 }) {
   const [heartAnim, setHeartAnim] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -66,14 +185,18 @@ function PostCard({
     0
   );
 
+  const authorObj = friends.find((f) => f.id === post.authorId);
+  const isAuthorOnline =
+    showActivityStatus && (isOwnPost ? true : Boolean(authorObj?.online));
+
   function handleDoubleClick() {
-    onLike(post.id, "love");
+    onDoubleLike(post.id);
     setHeartAnim(true);
     setTimeout(() => setHeartAnim(false), 650);
   }
 
   function handlePickReaction(reactionId) {
-    onLike(post.id, reactionId);
+    onReactPost(post.id, reactionId);
     setPickerOpen(false);
   }
 
@@ -98,27 +221,34 @@ function PostCard({
   }
 
   return (
-    <article className="panel-card ig-post-card">
-      {/* Đầu bài viết: Chỉ hiển thị tác giả & thời gian chuẩn Instagram */}
+    <article className="panel-card ig-post-card" id={`post-${post.id}`}>
+      {/* Đầu bài viết: Tác giả + chấm xanh hoạt động + chủ đề */}
       <div className="ig-post-header">
         <div className="ig-author">
-          {post.avatarImage ? (
-            <img
-              src={post.avatarImage}
-              alt={post.author}
-              className="avatar-circle avatar-img"
-            />
-          ) : (
-            <div
-              className="avatar-circle"
-              style={{ background: post.avatarBg }}
-            >
-              {post.avatarText}
-            </div>
-          )}
+          <div className="fb-chat-avatar-wrap">
+            {post.avatarImage ? (
+              <img
+                src={post.avatarImage}
+                alt={post.author}
+                className="avatar-circle avatar-img"
+              />
+            ) : (
+              <div
+                className="avatar-circle"
+                style={{ background: post.avatarBg }}
+              >
+                {post.avatarText}
+              </div>
+            )}
+            {isAuthorOnline && <span className="fb-online-dot" />}
+          </div>
           <div>
             <strong>{post.author}</strong>
-            <span className="ig-time">{post.time}</span>
+            <span className="ig-time">
+              {post.time}
+              {post.topic ? ` · ${post.topic}` : ""}
+              {post.edited ? " · Đã chỉnh sửa" : ""}
+            </span>
           </div>
         </div>
       </div>
@@ -126,23 +256,57 @@ function PostCard({
       {/* Nội dung bài viết */}
       {post.content && <p className="post-body-text">{post.content}</p>}
 
-      {/* Ảnh bài viết bo góc (nhấp đúp để thả tim) */}
-      {post.image && (
-        <div
-          className="ig-media-box"
-          onDoubleClick={handleDoubleClick}
-          title="Nhấp đúp chuột vào ảnh để thích bài viết"
-        >
-          <img
-            src={post.image}
-            alt={post.content || "Ảnh bài viết"}
-            className="ig-post-img"
-          />
-          {heartAnim && <span className="double-click-heart">❤️</span>}
+      {/* Danh sách #hashtag bấm lọc trực tiếp */}
+      {post.hashtags && post.hashtags.length > 0 && (
+        <div className="post-hashtags-row">
+          {post.hashtags.map((tag) => (
+            <button
+              key={tag}
+              type="button"
+              className="post-hashtag-btn"
+              onClick={() => onClickHashtag(tag)}
+              title={`Lọc bài viết theo ${tag}`}
+            >
+              {tag}
+            </button>
+          ))}
         </div>
       )}
 
-      {/* Thanh thống kê lượt thích & bình luận */}
+      {/* Voice Note kiểu Threads */}
+      {post.voiceNote && <VoiceNotePlayer voiceNote={post.voiceNote} />}
+
+      {/* Video tải từ máy / Video AI / Ảnh bài viết */}
+      {post.videoUrl ? (
+        <div className="ig-media-box">
+          <video src={post.videoUrl} controls className="ig-post-video" />
+        </div>
+      ) : post.mediaType === "ai-video" && post.videoFrameA ? (
+        <div className="ig-media-box">
+          <InlineAiVideo post={post} onDoubleClick={handleDoubleClick} />
+          {heartAnim && <span className="double-click-heart">❤️</span>}
+        </div>
+      ) : (
+        post.image && (
+          <div
+            className="ig-media-box"
+            onDoubleClick={handleDoubleClick}
+            title="Nhấp đúp chuột vào ảnh để thả tim (tối đa 1 lần)"
+          >
+            <img
+              src={post.image}
+              alt={post.content || "Ảnh bài viết"}
+              className="ig-post-img"
+              style={{
+                filter: FILTER_CSS_MAP[post.photoFilter || "none"] || "none",
+              }}
+            />
+            {heartAnim && <span className="double-click-heart">❤️</span>}
+          </div>
+        )
+      )}
+
+      {/* Thống kê lượt thích & bình luận */}
       <div className="fb-stats-row">
         <span className="fb-react-summary">
           <span className="fb-emoji-stack">
@@ -150,39 +314,34 @@ function PostCard({
               <span key={idx}>{em}</span>
             ))}
           </span>
-          <span>{post.likes} lượt thích</span>
+          <span>{post.likes} lượt tương tác</span>
         </span>
         <span className="comment-count">{totalComments} bình luận</span>
       </div>
 
-      {/* Hàng tương tác phía dưới: Góc trái chung tầng [Thích · Share máy bay giấy · Xóa], góc phải [Lưu] */}
+      {/* Hàng nút tương tác dưới: Góc trái [Thích · ✈️ Chia sẻ · ✏️ Sửa · 🗑️ Xóa], góc phải [🔖 Lưu] */}
       <div className="ig-actions-row">
         <div className="ig-left-actions">
-          {/* 1. Nút Thích (5 cảm xúc chọn 1 lần rồi bấm tăng tiếp) */}
           <div
-            className={`fb-react-wrapper ${
-              !currentReaction && pickerOpen ? "open" : ""
-            }`}
-            onMouseEnter={() => {
-              if (!currentReaction) setPickerOpen(true);
-            }}
+            className={`fb-react-wrapper ${pickerOpen ? "open" : ""}`}
+            onMouseEnter={() => setPickerOpen(true)}
             onMouseLeave={() => setPickerOpen(false)}
           >
-            {!currentReaction && (
-              <div className="fb-reaction-dock">
-                {REACTIONS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    className="fb-react-option"
-                    title={item.label}
-                    onClick={() => handlePickReaction(item.id)}
-                  >
-                    <span>{item.emoji}</span>
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="fb-reaction-dock">
+              {REACTIONS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`fb-react-option ${
+                    post.myReaction === item.id ? "picked" : ""
+                  }`}
+                  title={item.label}
+                  onClick={() => handlePickReaction(item.id)}
+                >
+                  <span>{item.emoji}</span>
+                </button>
+              ))}
+            </div>
 
             <button
               type="button"
@@ -199,6 +358,11 @@ function PostCard({
               onClick={() =>
                 handlePickReaction(currentReaction ? currentReaction.id : "love")
               }
+              title={
+                currentReaction
+                  ? "Bấm lại để bỏ tương tác (mỗi người tối đa 1 lần)"
+                  : "Rê chuột chọn cảm xúc hoặc bấm để thả tim"
+              }
             >
               {currentReaction
                 ? `${currentReaction.emoji} ${currentReaction.label}`
@@ -206,7 +370,7 @@ function PostCard({
             </button>
           </div>
 
-          {/* 2. Nút Share hình máy bay giấy (mở bảng gửi bài viết cho bạn bè) */}
+          {/* Chia sẻ máy bay giấy */}
           <div className="share-popover-wrap">
             <button
               type="button"
@@ -263,7 +427,17 @@ function PostCard({
             )}
           </div>
 
-          {/* 3. Nút Xóa riêng từng bản tin (chung tầng phía dưới góc trái) */}
+          {isOwnPost && (
+            <button
+              type="button"
+              className="action-btn"
+              onClick={() => onEditPost(post)}
+              title="Chỉnh sửa bài viết này"
+            >
+              ✏️ Sửa
+            </button>
+          )}
+
           <button
             type="button"
             className="action-btn post-delete-btn"
@@ -274,7 +448,6 @@ function PostCard({
           </button>
         </div>
 
-        {/* Góc phải: Lưu bài viết */}
         <button
           type="button"
           className={`action-btn ${post.saved ? "saved" : ""}`}
@@ -381,132 +554,111 @@ function PostCard({
   );
 }
 
-// Component NewsFeedList
-function NewsFeedList({
-  posts,
-  friends,
-  onLike,
-  onToggleSave,
-  onAddComment,
-  onAddReply,
-  onDeletePost,
-  onSharePostToFriend,
-}) {
-  useEffect(() => {
-    console.log("NewsFeed: effect setup");
-    return () => console.log("NewsFeed: effect cleanup");
-  }, []);
-
-  return (
-    <div className="post-list">
-      {posts.map((post) => (
-        <PostCard
-          key={post.id}
-          post={post}
-          friends={friends}
-          onLike={onLike}
-          onToggleSave={onToggleSave}
-          onAddComment={onAddComment}
-          onAddReply={onAddReply}
-          onDeletePost={onDeletePost}
-          onSharePostToFriend={onSharePostToFriend}
-        />
-      ))}
-    </div>
-  );
-}
-
 function FeedInstagram({
+  profile,
   posts,
   friends,
+  stories,
+  viewedStoryIds,
+  showActivityStatus,
   totalCount,
   activeFilterLabel,
   onClearFilter,
-  onAddPost,
-  onLike,
+  onOpenComposer,
+  onOpenStory,
+  onReactPost,
+  onDoubleLike,
   onToggleSave,
   onAddComment,
   onAddReply,
+  onEditPost,
   onDeletePost,
   onRestorePosts,
   onSharePostToFriend,
+  onClickHashtag,
 }) {
-  const [newContent, setNewContent] = useState("");
-  const [newImage, setNewImage] = useState("");
-
-  function handlePickImage(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    readFileAsBase64(file, (base64) => setNewImage(base64));
-    e.target.value = "";
-  }
-
-  function handleCreatePost(e) {
-    e.preventDefault();
-    if (!newContent.trim() && !newImage) return;
-    onAddPost(newContent.trim(), newImage);
-    setNewContent("");
-    setNewImage("");
-  }
-
   return (
     <section className="feed-container">
-      {/* 1. Thanh tiêu đề */}
-      <div className="panel-card feed-top-bar">
-        <div>
-          <h2 className="section-title">Bảng tin ({totalCount} bài viết)</h2>
-          <p className="section-sub">Châu Ngọc Minh Thư · 501250493</p>
-        </div>
-        {totalCount === 0 && (
-          <button
-            type="button"
-            className="btn-ghost"
-            onClick={onRestorePosts}
-          >
-            ↺ Khôi phục bài mẫu
-          </button>
-        )}
+      {/* 1. Thanh Stories chuẩn Instagram (tận dụng lại bộ video AI) */}
+      <div className="panel-card ig-stories-strip">
+        {stories.map((story, idx) => {
+          const isViewed = viewedStoryIds.includes(story.id);
+          const friendObj = friends.find((f) => f.id === story.authorId);
+          const showDot =
+            showActivityStatus &&
+            (story.authorId === "chau" || Boolean(friendObj?.online));
+
+          return (
+            <button
+              key={story.id}
+              type="button"
+              className={`ig-story-btn ${isViewed ? "viewed" : ""}`}
+              onClick={() => onOpenStory(idx)}
+              title={`Xem Story của ${story.fullName}`}
+            >
+              <div className="ig-story-ring">
+                <div className="ig-story-avatar-inner">
+                  {story.avatarImage ? (
+                    <img
+                      src={story.avatarImage}
+                      alt={story.author}
+                      className="avatar-circle avatar-lg avatar-img"
+                    />
+                  ) : (
+                    <div
+                      className="avatar-circle avatar-lg"
+                      style={{ background: story.avatarBg }}
+                    >
+                      {story.avatarText}
+                    </div>
+                  )}
+                </div>
+                {showDot && <span className="story-online-dot" />}
+              </div>
+              <span className="ig-story-label">{story.author}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* 2. Form đăng bài viết mới */}
-      <form className="panel-card create-post-form" onSubmit={handleCreatePost}>
-        <textarea
-          rows={2}
-          placeholder="Châu ơi, hôm nay bạn muốn chia sẻ điều gì với lớp?"
-          value={newContent}
-          onChange={(e) => setNewContent(e.target.value)}
-        />
-
-        {newImage && (
-          <div className="preview-box">
-            <img src={newImage} alt="Xem trước ảnh đăng" />
-            <button
-              type="button"
-              className="remove-img-btn"
-              onClick={() => setNewImage("")}
-            >
-              ✕ Xóa ảnh
-            </button>
-          </div>
-        )}
-
-        <div className="create-post-actions">
-          <label className="btn-ghost file-label">
-            📷 Chọn ảnh từ máy
-            <input
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={handlePickImage}
+      {/* 2. Thanh đăng bài nhỏ gọn (bấm vào mở trang đăng bài chuẩn Instagram + Voice Threads + #hashtag) */}
+      <div className="panel-card compact-composer-bar">
+        <div className="fb-chat-avatar-wrap">
+          {profile.avatarImage ? (
+            <img
+              src={profile.avatarImage}
+              alt={profile.name}
+              className="avatar-circle avatar-img"
             />
-          </label>
-          <button type="submit" className="btn-primary">
-            Đăng bài
-          </button>
+          ) : (
+            <div
+              className="avatar-circle"
+              style={{ background: profile.avatarBg }}
+            >
+              {profile.avatarText}
+            </div>
+          )}
+          {showActivityStatus && <span className="fb-online-dot" />}
         </div>
-      </form>
 
-      {/* Thanh báo trạng thái đang lọc */}
+        <button
+          type="button"
+          className="compact-composer-trigger"
+          onClick={onOpenComposer}
+        >
+          {profile.name} ơi, tạo bài viết, ảnh/video, 🎙️ Voice hoặc #hashtag...
+        </button>
+
+        <button
+          type="button"
+          className="btn-primary compact-post-btn"
+          onClick={onOpenComposer}
+        >
+          + Đăng
+        </button>
+      </div>
+
+      {/* Thanh báo trạng thái đang lọc (nếu bấm vào #hashtag hoặc từ Tìm kiếm) */}
       {activeFilterLabel && (
         <div className="panel-card filter-banner">
           <span>{activeFilterLabel}</span>
@@ -516,24 +668,34 @@ function FeedInstagram({
         </div>
       )}
 
-      {/* 3. Danh sách bài viết */}
+      {/* 3. Danh sách bài viết đa chủ đề */}
       {posts.length > 0 ? (
-        <NewsFeedList
-          posts={posts}
-          friends={friends}
-          onLike={onLike}
-          onToggleSave={onToggleSave}
-          onAddComment={onAddComment}
-          onAddReply={onAddReply}
-          onDeletePost={onDeletePost}
-          onSharePostToFriend={onSharePostToFriend}
-        />
+        <div className="post-list">
+          {posts.map((post) => (
+            <PostCard
+              key={post.id}
+              post={post}
+              friends={friends}
+              isOwnPost={!post.authorId || post.author === profile.name}
+              showActivityStatus={showActivityStatus}
+              onReactPost={onReactPost}
+              onDoubleLike={onDoubleLike}
+              onToggleSave={onToggleSave}
+              onAddComment={onAddComment}
+              onAddReply={onAddReply}
+              onEditPost={onEditPost}
+              onDeletePost={onDeletePost}
+              onSharePostToFriend={onSharePostToFriend}
+              onClickHashtag={onClickHashtag}
+            />
+          ))}
+        </div>
       ) : (
         <div className="panel-card empty-box">
           <p>
             {activeFilterLabel
               ? "Không tìm thấy bài viết nào khớp với bộ lọc hiện tại."
-              : "Chưa có bản tin nào. Hãy đăng bài mới hoặc khôi phục bài mẫu nhé!"}
+              : `Hiện chưa có bài viết nào (${totalCount} bài).`}
           </p>
           {!activeFilterLabel && (
             <button
@@ -541,7 +703,7 @@ function FeedInstagram({
               className="btn-primary"
               onClick={onRestorePosts}
             >
-              ↺ Khôi phục lại 5 bài viết mẫu
+              ↺ Khôi phục lại 12 bài viết mẫu
             </button>
           )}
         </div>

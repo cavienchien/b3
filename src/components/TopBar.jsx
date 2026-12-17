@@ -1,4 +1,8 @@
-// Thanh đầu trang chuẩn Instagram cho ứng dụng MINI SOCIAL (chỉ có Logo + nút mở Tin nhắn Direct chuẩn Instagram)
+/* ============================================================================
+   FILE: src/components/TopBar.jsx — THANH TIÊU ĐỀ PHÍA TRÊN CỦA MINI SOCIAL
+   - Bên trái: Logo MINI SOCIAL + tên sinh viên Châu Ngọc Minh Thư · 501250493
+   - Bên phải: Nút máy bay giấy mở hộp tin nhắn Instagram Direct
+   ============================================================================ */
 
 function TopBar({ onOpenDirect, onGoHome }) {
   return (

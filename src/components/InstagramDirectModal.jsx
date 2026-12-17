@@ -1,3 +1,9 @@
+/* ============================================================================
+   FILE: src/components/InstagramDirectModal.jsx — HỘP NHẮN TIN INSTAGRAM DIRECT
+   - Mở từ nút máy bay giấy trên thanh tiêu đề (TopBar) hoặc nút nhắn tin Bạn bè
+   - Cột trái: Danh sách hội thoại (Inbox) kèm xem trước tin nhắn gần nhất & chấm xanh hoạt động
+   - Cột phải: Khung trò chuyện 2 chiều, hiển thị thẻ bài viết/video được chia sẻ, thả cảm xúc ❤️😂👍
+   ============================================================================ */
 import { useEffect, useRef, useState } from "react";
 
 const QUICK_REACTIONS = ["❤️", "😂", "👍"];
@@ -6,6 +12,7 @@ const QUICK_REACTIONS = ["❤️", "😂", "👍"];
 function InstagramDirectModal({
   profile,
   friends,
+  showActivityStatus,
   activeFriendId,
   conversations,
   onSelectFriend,
@@ -102,7 +109,9 @@ function InstagramDirectModal({
                     >
                       {friend.avatarText}
                     </div>
-                    {friend.online && <span className="fb-online-dot" />}
+                    {showActivityStatus && friend.online && (
+                      <span className="fb-online-dot" />
+                    )}
                   </div>
                   <div className="ig-dm-inbox-meta">
                     <strong>{friend.name}</strong>
@@ -133,12 +142,16 @@ function InstagramDirectModal({
                 >
                   {currentFriend.avatarText}
                 </div>
-                {currentFriend.online && <span className="fb-online-dot" />}
+                {showActivityStatus && currentFriend.online && (
+                  <span className="fb-online-dot" />
+                )}
               </div>
               <div>
                 <strong>{currentFriend.name}</strong>
                 <span>
-                  {currentFriend.online
+                  {!showActivityStatus
+                    ? "Đã tắt trạng thái hoạt động"
+                    : currentFriend.online
                     ? "Đang hoạt động"
                     : currentFriend.status}
                 </span>
