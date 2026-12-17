@@ -41,7 +41,6 @@ function YopeProfileSpace({
 
   const [profileTab, setProfileTab] = useState("wall"); // "wall" | "saved"
   const [wallCaption, setWallCaption] = useState("");
-  const [viewAllWall, setViewAllWall] = useState(false);
   const [lightboxPhoto, setLightboxPhoto] = useState(null);
 
   // Modal danh sách Follow / Follower / Bạn bè giống TikTok
@@ -400,15 +399,9 @@ function YopeProfileSpace({
 
           <div className="wall-header-row">
             <h2 className="wall-art-title">MY WALL</h2>
-            <button
-              type="button"
-              className="wall-view-all-btn"
-              onClick={() => setViewAllWall((prev) => !prev)}
-            >
-              {viewAllWall
-                ? "kiểu cắt dán nghiêng"
-                : `xem tất cả ảnh (${profile.wallPhotos.length}) >`}
-            </button>
+            <span className="wall-count-pill">
+              {profile.wallPhotos.length} kỷ niệm
+            </span>
           </div>
 
           <div className="wall-upload-bar">
@@ -429,18 +422,14 @@ function YopeProfileSpace({
             </label>
           </div>
 
-          <div
-            className={`scrapbook-grid ${viewAllWall ? "straight-grid" : ""}`}
-          >
+          <div className="scrapbook-grid">
             {profile.wallPhotos.map((photo) => (
               <div
                 key={photo.id}
                 className={`scrapbook-card ${
                   photo.borderType === "neon" ? "border-neon" : "border-white"
                 }`}
-                style={{
-                  transform: viewAllWall ? "none" : `rotate(${photo.rotate}deg)`,
-                }}
+                style={{ transform: `rotate(${photo.rotate}deg)` }}
               >
                 {photo.sticker && (
                   <span className="wall-sticker-badge">{photo.sticker}</span>

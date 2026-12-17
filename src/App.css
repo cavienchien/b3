@@ -2349,15 +2349,14 @@ textarea:focus {
   color: transparent;
 }
 
-.wall-view-all-btn {
+.wall-count-pill {
   background: var(--bg-card);
-  color: var(--text-main);
+  color: var(--text-muted);
   border: 1px solid var(--border-color);
   border-radius: 999px;
-  padding: 6px 13px;
+  padding: 5px 12px;
   font-weight: 700;
   font-size: 12px;
-  cursor: pointer;
 }
 
 .wall-upload-bar {
