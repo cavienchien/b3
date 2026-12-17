@@ -1,5 +1,5 @@
 /* ============================================================================
-   FILE: src/components/ReelsTab.jsx — MỤC VIDEO NGẮN (REELS)
+   FILE: src/components/VideoNgan.jsx — MỤC VIDEO NGẮN (REELS)
    - Lưới video ngắn bấm vào mở trình xem toàn màn hình y chang Instagram Reels
    - Tự động chuyển 4 góc quay điện ảnh (CAMERA_SHOTS) + chớp chuyển cảnh + đĩa nhạc xoay
    - Ràng buộc 1 lượt thả tim / video (bấm lại để bỏ tim) + Chia sẻ máy bay giấy cho bạn bè

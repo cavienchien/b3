@@ -1,5 +1,5 @@
 /* ============================================================================
-   FILE: src/components/InstagramDirectModal.jsx — HỘP NHẮN TIN INSTAGRAM DIRECT
+   FILE: src/components/HopNhanTin.jsx — HỘP NHẮN TIN INSTAGRAM DIRECT
    - Mở từ nút máy bay giấy trên thanh tiêu đề (TopBar) hoặc nút nhắn tin Bạn bè
    - Cột trái: Danh sách hội thoại (Inbox) kèm xem trước tin nhắn gần nhất & chấm xanh hoạt động
    - Cột phải: Khung trò chuyện 2 chiều, hiển thị thẻ bài viết/video được chia sẻ, thả cảm xúc ❤️😂👍

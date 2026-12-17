@@ -1,5 +1,5 @@
 /* ============================================================================
-   FILE: src/data/mockSocialData.js — KHO DỮ LIỆU MẪU BAN ĐẦU CHO MINI SOCIAL
+   FILE: src/data/duLieuMau.js — KHO DỮ LIỆU MẪU BAN ĐẦU CHO MINI SOCIAL
    Mục lục nhanh (Ctrl + F để tìm):
    - [MỤC 1] CLASS_FRIENDS & INITIAL_FOLLOWING_IDS (Danh sách người dùng & Follow/Bạn bè)
    - [MỤC 2] INITIAL_STORIES (Stories chuẩn Instagram tận dụng 3 video AI)

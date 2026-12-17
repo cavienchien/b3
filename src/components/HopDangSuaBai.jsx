@@ -1,5 +1,5 @@
 /* ============================================================================
-   FILE: src/components/PostComposerModal.jsx — TRANG ĐĂNG & CHỈNH SỬA BÀI VIẾT
+   FILE: src/components/HopDangSuaBai.jsx — TRANG ĐĂNG & CHỈNH SỬA BÀI VIẾT
    Tính năng gồm:
    - Đăng bài mới hoặc chỉnh sửa bài viết đã đăng (y chang Instagram)
    - Chọn ảnh / video từ thiết bị + 5 bộ lọc màu ảnh

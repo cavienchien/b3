@@ -1,5 +1,5 @@
 /* ============================================================================
-   FILE: src/components/YopeProfileSpace.jsx — TRANG CÁ NHÂN PHONG CÁCH YOPE
+   FILE: src/components/TrangCaNhan.jsx — TRANG CÁ NHÂN PHONG CÁCH YOPE
    Gồm 3 phần chính:
    - [PHẦN 1] Cosmic Hero: Trạng thái hoạt động (Đang hoạt động / Đã tắt), nút Sửa hồ sơ,
               nút mở Trang Cài đặt riêng (⚙️), đổi Avatar từ máy, thống kê Follow/Follower/Bạn bè kiểu TikTok

@@ -1,5 +1,5 @@
 /* ============================================================================
-   FILE: src/components/BottomNav.jsx — THANH ĐIỀU HƯỚNG 5 ICON Ở ĐÁY MÀN HÌNH
+   FILE: src/components/ThanhDieuHuongDay.jsx — THANH ĐIỀU HƯỚNG 5 ICON Ở ĐÁY MÀN HÌNH
    Gồm 5 mục chuẩn Instagram:
    1. home     — Trang chủ (icon ngôi nhà)
    2. search   — Tìm kiếm (icon kính lúp)

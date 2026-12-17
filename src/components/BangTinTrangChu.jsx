@@ -1,5 +1,5 @@
 /* ============================================================================
-   FILE: src/components/FeedInstagram.jsx — TRANG CHỦ BẢNG TIN MINI SOCIAL
+   FILE: src/components/BangTinTrangChu.jsx — TRANG CHỦ BẢNG TIN MINI SOCIAL
    Mục lục nhanh:
    - VoiceNotePlayer : Khung phát ghi âm giọng nói kiểu Threads trên bài viết
    - InlineAiVideo   : Khung phát video ngắn AI trực tiếp trên bảng tin

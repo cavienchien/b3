@@ -11,17 +11,17 @@
    ============================================================================ */
 import { useCallback, useEffect, useState } from "react";
 import "./App.css";
-import TopBar from "./components/TopBar";
-import BottomNav from "./components/BottomNav";
-import FeedInstagram from "./components/FeedInstagram";
-import ExplorePanel from "./components/ExplorePanel";
-import ReelsTab from "./components/ReelsTab";
-import ActivityTab from "./components/ActivityTab";
-import YopeProfileSpace from "./components/YopeProfileSpace";
-import SettingsPage from "./components/SettingsPage";
-import PostComposerModal from "./components/PostComposerModal";
-import StoryViewerModal from "./components/StoryViewerModal";
-import InstagramDirectModal from "./components/InstagramDirectModal";
+import ThanhTieuDe from "./components/ThanhTieuDe";
+import ThanhDieuHuongDay from "./components/ThanhDieuHuongDay";
+import BangTinTrangChu from "./components/BangTinTrangChu";
+import TimKiemKhamPha from "./components/TimKiemKhamPha";
+import VideoNgan from "./components/VideoNgan";
+import HoatDongGanDay from "./components/HoatDongGanDay";
+import TrangCaNhan from "./components/TrangCaNhan";
+import TrangCaiDat from "./components/TrangCaiDat";
+import HopDangSuaBai from "./components/HopDangSuaBai";
+import TrinhXemStory from "./components/TrinhXemStory";
+import HopNhanTin from "./components/HopNhanTin";
 import {
   CLASS_FRIENDS,
   INITIAL_ACTIVITIES,
@@ -31,7 +31,7 @@ import {
   INITIAL_PROFILE,
   INITIAL_REELS,
   INITIAL_STORIES,
-} from "./data/mockSocialData";
+} from "./data/duLieuMau";
 
 // [PHẦN 1] KHAI BÁO CẢM XÚC, KEY LOCALSTORAGE & HÀM HỖ TRỢ
 const REACTION_EMOJI_MAP = {
@@ -779,7 +779,7 @@ function App() {
   // [PHẦN 7] GIAO DIỆN CHÍNH MINI SOCIAL (TOPBAR + 5 TAB + TRANG CÀI ĐẶT + CÁC MODAL)
   return (
     <div className="ig-app-shell">
-      <TopBar
+      <ThanhTieuDe
         onOpenDirect={() => handleOpenDirect()}
         onGoHome={() => {
           handleClearFilter();
@@ -789,7 +789,7 @@ function App() {
 
       <main className={`ig-main-container tab-${activeTab}`}>
         {activeTab === "home" && (
-          <FeedInstagram
+          <BangTinTrangChu
             profile={profile}
             posts={filteredPosts}
             friends={CLASS_FRIENDS}
@@ -821,7 +821,7 @@ function App() {
         )}
 
         {activeTab === "search" && (
-          <ExplorePanel
+          <TimKiemKhamPha
             friends={CLASS_FRIENDS}
             followingIds={followingIds}
             showActivityStatus={settings.showActivityStatus}
@@ -847,7 +847,7 @@ function App() {
         )}
 
         {activeTab === "reels" && (
-          <ReelsTab
+          <VideoNgan
             reels={reels}
             friends={CLASS_FRIENDS}
             onToggleLikeReel={handleToggleLikeReel}
@@ -856,7 +856,7 @@ function App() {
         )}
 
         {activeTab === "activity" && (
-          <ActivityTab
+          <HoatDongGanDay
             activities={activities}
             onMarkOneRead={handleMarkOneActivityRead}
             onJumpToTarget={handleJumpToActivityTarget}
@@ -864,7 +864,7 @@ function App() {
         )}
 
         {activeTab === "profile" && (
-          <YopeProfileSpace
+          <TrangCaNhan
             profile={profile}
             friends={CLASS_FRIENDS}
             followingIds={followingIds}
@@ -879,7 +879,7 @@ function App() {
         )}
 
         {activeTab === "settings" && (
-          <SettingsPage
+          <TrangCaiDat
             profile={profile}
             theme={theme}
             settings={settings}
@@ -892,7 +892,7 @@ function App() {
       </main>
 
       {/* Thanh điều hướng cố định 5 icon chuẩn Instagram */}
-      <BottomNav
+      <ThanhDieuHuongDay
         activeTab={activeTab === "settings" ? "profile" : activeTab}
         onChangeTab={setActiveTab}
         unreadCount={unreadCount}
@@ -900,7 +900,7 @@ function App() {
 
       {/* Trang / Modal Đăng & Chỉnh sửa bài viết chuẩn Instagram + Voice Threads + #hashtag */}
       {composerOpen && (
-        <PostComposerModal
+        <HopDangSuaBai
           profile={profile}
           editingPost={editingPost}
           onClose={() => {
@@ -913,7 +913,7 @@ function App() {
 
       {/* Trình xem Story toàn màn hình chuẩn Instagram (tận dụng video AI) */}
       {activeStoryIndex !== null && (
-        <StoryViewerModal
+        <TrinhXemStory
           stories={INITIAL_STORIES}
           startIndex={activeStoryIndex}
           likedStoryIds={likedStoryIds}
@@ -926,7 +926,7 @@ function App() {
 
       {/* Hộp tin nhắn Instagram Direct */}
       {directOpen && (
-        <InstagramDirectModal
+        <HopNhanTin
           profile={profile}
           friends={CLASS_FRIENDS}
           showActivityStatus={settings.showActivityStatus}

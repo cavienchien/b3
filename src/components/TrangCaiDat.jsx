@@ -1,5 +1,5 @@
 /* ============================================================================
-   FILE: src/components/SettingsPage.jsx — TRANG CÀI ĐẶT & QUYỀN RIÊNG TƯ RIÊNG BIỆT
+   FILE: src/components/TrangCaiDat.jsx — TRANG CÀI ĐẶT & QUYỀN RIÊNG TƯ RIÊNG BIỆT
    Mở từ nút ⚙️ Cài đặt trong Trang cá nhân, bao gồm:
    1. Giao diện ứng dụng: Chuyển đổi Nền trắng (Sáng) / Nền đen (Tối)
    2. Trạng thái hoạt động: Bật / Tắt chấm xanh Đang hoạt động giống Instagram

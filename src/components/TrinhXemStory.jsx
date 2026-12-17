@@ -1,5 +1,5 @@
 /* ============================================================================
-   FILE: src/components/StoryViewerModal.jsx — TRÌNH XEM STORY TOÀN MÀN HÌNH
+   FILE: src/components/TrinhXemStory.jsx — TRÌNH XEM STORY TOÀN MÀN HÌNH
    - Tận dụng lại 3 video ngắn AI dọc 9:16 đã tạo để phát Story mượt mà
    - Thanh thời gian phân đoạn tự chạy 6 giây, nút dừng/tiếp tục, chuyển Story trái/phải
    - Ô trả lời Story (đẩy tin nhắn vào Instagram Direct) & nút thả tim ràng buộc 1 lần

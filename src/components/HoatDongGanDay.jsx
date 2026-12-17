@@ -1,5 +1,5 @@
 /* ============================================================================
-   FILE: src/components/ActivityTab.jsx — MỤC THÔNG BÁO HOẠT ĐỘNG GẦN ĐÂY (TRÁI TIM)
+   FILE: src/components/HoatDongGanDay.jsx — MỤC THÔNG BÁO HOẠT ĐỘNG GẦN ĐÂY (TRÁI TIM)
    - Bấm vào từng thông báo để mở hộp thoại Xem chi tiết hoạt động
    - Thông báo nào đã bấm xem sẽ TỰ ĐỘNG đánh dấu đã đọc (không cần nút thủ công)
    - Hỗ trợ nút "Đi tới nội dung →" nhảy thẳng tới bài viết / video / trang cá nhân

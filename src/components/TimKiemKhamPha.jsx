@@ -1,5 +1,5 @@
 /* ============================================================================
-   FILE: src/components/ExplorePanel.jsx — MỤC TÌM KIẾM & KHÁM PHÁ (KÍNH LÚP)
+   FILE: src/components/TimKiemKhamPha.jsx — MỤC TÌM KIẾM & KHÁM PHÁ (KÍNH LÚP)
    Gồm 3 khối chính:
    - [KHỐI 1] Ô tìm kiếm + Lọc + Lịch sử tìm kiếm gần đây (localStorage) + Đề xuất Đang hot kiểu TikTok
    - [KHỐI 2] Tài khoản gợi ý với nút Follow / Follow lại / Đang follow / 🤝 Bạn bè kiểu TikTok
