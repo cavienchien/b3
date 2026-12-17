@@ -47,8 +47,8 @@ export const CLASS_FRIENDS = [
     avatarText: "QB",
     avatarBg: "linear-gradient(135deg, #06b6d4, #2563eb)",
     status: "Vừa xong bài lab",
-    online: true,
-    followsMe: false, // Follow chéo -> Bạn bè 🤝
+    online: false,
+    followsMe: true, // Follow chéo -> Bạn bè 🤝
   },
   {
     id: "hoai-nam",

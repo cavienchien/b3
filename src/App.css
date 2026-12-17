@@ -449,6 +449,23 @@
   font-style: italic;
 }
 
+.threads-voice-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.voice-live-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-muted);
+  background: var(--bg-card-soft);
+  border-left: 3px solid #ec4899;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-style: italic;
+}
+
 .threads-voice-box,
 .threads-voice-player {
   background: var(--bg-card-soft);
