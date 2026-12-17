@@ -1,6 +1,12 @@
 // Thanh điều hướng bên trái (trên điện thoại thu gọn thành thanh nổi ở đáy màn hình kiểu Yope)
 
-function SidebarNav({ activeTab, onChangeTab, postCount, profile }) {
+function SidebarNav({
+  activeTab,
+  onChangeTab,
+  postCount,
+  profile,
+  onResetData,
+}) {
   return (
     <aside className="sidebar-nav">
       <div className="brand-box">
@@ -68,6 +74,15 @@ function SidebarNav({ activeTab, onChangeTab, postCount, profile }) {
             <span>{profile.handle}</span>
           </div>
         </div>
+
+        <button
+          type="button"
+          className="reset-btn"
+          onClick={onResetData}
+          title="Khôi phục lại toàn bộ dữ liệu mẫu ban đầu"
+        >
+          ↺ Đặt lại dữ liệu mẫu
+        </button>
 
         <footer className="sidebar-copy">© 2026 | Châu Ngọc Minh Thư-501250493</footer>
       </div>

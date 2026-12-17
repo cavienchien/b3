@@ -1,6 +1,17 @@
-// Cột tiện ích bên phải giữ cố định bố cục 3 cột đồng đều (chỉ trưng bày giao diện, không cho thao tác ngoài Buổi 5)
+// Cột tiện ích bên phải: Tìm kiếm & lọc bài viết + Danh sách thành viên lớp (bấm tên để lọc bài, bấm Nhắn để mở hộp chat Facebook)
 
-function ExplorePanel({ friends, posts, notes }) {
+function ExplorePanel({
+  friends,
+  posts,
+  searchQuery,
+  onSearchChange,
+  sortBy,
+  onSortChange,
+  selectedAuthorId,
+  onSelectAuthor,
+  activeChatFriendId,
+  onOpenChat,
+}) {
   const totalLikes = posts.reduce((sum, p) => sum + p.likes, 0);
   const totalComments = posts.reduce(
     (sum, p) =>
@@ -14,30 +25,42 @@ function ExplorePanel({ friends, posts, notes }) {
 
   return (
     <aside className="explore-panel">
-      {/* 1. Khung tìm kiếm & lọc (chỉ trưng bày giao diện) */}
+      {/* 1. Tìm kiếm & Sắp xếp bài viết */}
       <div className="panel-card explore-card">
         <h3 className="sub-heading">🔎 Tìm kiếm & Lọc bài</h3>
         <input
           type="text"
           placeholder="Tìm theo tên hoặc nội dung..."
-          disabled
-          className="ui-locked"
+          value={searchQuery}
+          onChange={(e) => onSearchChange(e.target.value)}
         />
 
         <div className="sort-pills">
-          <button type="button" className="sort-pill active ui-locked" disabled>
+          <button
+            type="button"
+            className={`sort-pill ${sortBy === "newest" ? "active" : ""}`}
+            onClick={() => onSortChange("newest")}
+          >
             Mới nhất
           </button>
-          <button type="button" className="sort-pill ui-locked" disabled>
+          <button
+            type="button"
+            className={`sort-pill ${sortBy === "popular" ? "active" : ""}`}
+            onClick={() => onSortChange("popular")}
+          >
             Nhiều thích
           </button>
-          <button type="button" className="sort-pill ui-locked" disabled>
+          <button
+            type="button"
+            className={`sort-pill ${sortBy === "photos" ? "active" : ""}`}
+            onClick={() => onSortChange("photos")}
+          >
             Có ảnh
           </button>
         </div>
       </div>
 
-      {/* 2. Thống kê thật từ State + Danh sách thành viên lớp */}
+      {/* 2. Thống kê thật từ State + Thành viên lớp (lọc bài & mở hộp chat Facebook) */}
       <div className="panel-card explore-card">
         <h3 className="sub-heading">👥 Thành viên lớp học</h3>
 
@@ -57,48 +80,49 @@ function ExplorePanel({ friends, posts, notes }) {
         </div>
 
         <div className="classmates-list">
-          {friends.map((friend) => (
-            <div key={friend.id} className="classmate-item ui-locked-row">
+          {friends.map((friend) => {
+            const isFiltered = selectedAuthorId === friend.id;
+            const isChatting = activeChatFriendId === friend.id;
+
+            return (
               <div
-                className="avatar-circle avatar-sm"
-                style={{ background: friend.avatarBg }}
+                key={friend.id}
+                className={`classmate-item ${
+                  isFiltered || isChatting ? "active" : ""
+                }`}
               >
-                {friend.avatarText}
-              </div>
-              <div className="classmate-info">
-                <strong>{friend.name}</strong>
-                <span>{friend.status}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
+                <div
+                  className="classmate-click-area"
+                  onClick={() => onSelectAuthor(isFiltered ? "" : friend.id)}
+                  title="Bấm vào tên để lọc bài viết của bạn này"
+                >
+                  <div className="fb-chat-avatar-wrap">
+                    <div
+                      className="avatar-circle avatar-sm"
+                      style={{ background: friend.avatarBg }}
+                    >
+                      {friend.avatarText}
+                    </div>
+                    {friend.online && <span className="fb-online-dot" />}
+                  </div>
+                  <div className="classmate-info">
+                    <strong>{friend.name}</strong>
+                    <span>{isFiltered ? "Đang lọc bài viết" : friend.status}</span>
+                  </div>
+                </div>
 
-      {/* 3. Ghi chú học tập trưng bày */}
-      <div className="panel-card explore-card">
-        <h3 className="sub-heading">📝 Ghi chú nhanh</h3>
-        <div className="note-add-form">
-          <input
-            type="text"
-            placeholder="Thêm việc cần nhớ..."
-            disabled
-            className="ui-locked"
-          />
-          <button type="button" className="btn-mini ui-locked" disabled>
-            +
-          </button>
+                <button
+                  type="button"
+                  className="btn-mini classmate-msg-btn"
+                  onClick={() => onOpenChat(friend.id)}
+                  title={`Nhắn tin với ${friend.name}`}
+                >
+                  💬 Nhắn
+                </button>
+              </div>
+            );
+          })}
         </div>
-
-        <ul className="notes-list">
-          {notes.map((note) => (
-            <li key={note.id} className={`note-item ${note.done ? "done" : ""}`}>
-              <label className="ui-locked">
-                <input type="checkbox" checked={note.done} disabled readOnly />
-                <span>{note.text}</span>
-              </label>
-            </li>
-          ))}
-        </ul>
       </div>
     </aside>
   );
