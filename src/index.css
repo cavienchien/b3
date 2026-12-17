@@ -1,20 +1,49 @@
-:root {
+/* Chế độ nền trắng (mặc định) và nền đen (được chỉnh riêng trong Cài đặt Trang cá nhân) */
+:root,
+[data-theme="light"] {
   color-scheme: light;
-  --bg-page: transparent;
-  --bg-card: rgba(255, 255, 255, 0.88);
-  --bg-card-solid: #ffffff;
-  --bg-card-soft: rgba(241, 245, 249, 0.9);
-  --border-color: rgba(226, 232, 240, 0.9);
+  --bg-page: #fafafa;
+  --bg-card: #ffffff;
+  --bg-card-soft: #f1f5f9;
+  --bg-nav: rgba(255, 255, 255, 0.96);
+  --bg-bubble: #efefef;
+  --bg-wall: linear-gradient(155deg, #fdf2f8 0%, #f5f3ff 52%, #f0f9ff 100%);
+  --wall-border: #e9d5ff;
+  --wall-text: #3b2a54;
+  --border-color: #dbdbdb;
   --text-main: #0f172a;
-  --text-muted: #475569;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
+  --text-muted: #64748b;
+  --primary: #0095f6;
+  --primary-hover: #0074cc;
   --accent-pink: #ff2e93;
   --accent-neon: #06b6d4;
-  --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.12);
-  --radius-lg: 18px;
-  --radius-md: 14px;
-  --radius-img: 16px;
+  --shadow-card: 0 1px 4px rgba(15, 23, 42, 0.06);
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-img: 14px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-page: #000000;
+  --bg-card: #121212;
+  --bg-card-soft: #1f1f1f;
+  --bg-nav: rgba(12, 12, 12, 0.96);
+  --bg-bubble: #262626;
+  --bg-wall: linear-gradient(155deg, #27152f 0%, #1c1736 52%, #112233 100%);
+  --wall-border: #33294d;
+  --wall-text: #f1f5f9;
+  --border-color: #262626;
+  --text-main: #f5f5f5;
+  --text-muted: #a3a3a3;
+  --primary: #3b82f6;
+  --primary-hover: #2563eb;
+  --accent-pink: #ff2e93;
+  --accent-neon: #22d3ee;
+  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.45);
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-img: 14px;
 }
 
 * {
@@ -27,45 +56,18 @@ body {
   padding: 0;
   min-height: 100dvh;
   overflow-x: hidden;
-  background-color: #2c2854;
+  background-color: var(--bg-page);
   color: var(--text-main);
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   line-height: 1.5;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 #root {
-  position: relative;
-  isolation: isolate;
   min-height: 100dvh;
 }
 
-/* Lớp nền cố định nằm tuyệt đối ở đáy (z-index: -1), không bao giờ che phần tương tác */
-.page-bg-fixed {
-  position: fixed;
-  inset: 0;
-  width: 100vw;
-  height: 100lvh;
-  z-index: -1;
-  background-size: cover;
-  background-position: center center;
-  background-repeat: no-repeat;
-  pointer-events: none;
-  transform: translateZ(0);
-}
-
-/* Phủ nhẹ để nội dung phía trên luôn sáng rõ và dịu mắt */
-.page-bg-fixed::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.14) 0%,
-    rgba(241, 245, 249, 0.22) 100%
-  );
-}
-
-/* Tự động bo góc cho tất cả hình ảnh trong ứng dụng */
+/* Tự động bo góc cho tất cả hình ảnh */
 img {
   border-radius: var(--radius-img);
   display: block;

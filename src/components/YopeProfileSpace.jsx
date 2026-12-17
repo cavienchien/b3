@@ -9,14 +9,19 @@ const INTEREST_GRADIENTS = [
 
 const WALL_STICKERS = ["", "✨", "🦋", "🎀", "💖", "🔥"];
 
-// Trang cá nhân phong cách Yope (giữ nguyên MY WALL tông pastel nhạt, mở đầy đủ tương tác)
+// Trang cá nhân phong cách Yope + mục Cài đặt riêng của người dùng để đổi nền Trắng / Đen
 function YopeProfileSpace({
   profile,
   savedPosts,
+  theme,
+  onChangeTheme,
   onUpdateProfile,
   onToggleSavePost,
+  onResetData,
 }) {
   const [isEditing, setIsEditing] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+
   const [nameInput, setNameInput] = useState(profile.name);
   const [statusInput, setStatusInput] = useState(profile.statusBubble);
   const [biosText, setBiosText] = useState(profile.bios.join("\n"));
@@ -34,7 +39,13 @@ function YopeProfileSpace({
     setNameInput(profile.name);
     setStatusInput(profile.statusBubble);
     setBiosText(profile.bios.join("\n"));
+    setShowSettings(false);
     setIsEditing(true);
+  }
+
+  function handleToggleSettings() {
+    setIsEditing(false);
+    setShowSettings((prev) => !prev);
   }
 
   function handleSaveProfile(e) {
@@ -154,6 +165,15 @@ function YopeProfileSpace({
           >
             {isEditing ? "Đóng chỉnh sửa" : "✏️ Tuỳ chỉnh hồ sơ"}
           </button>
+
+          {/* Mục Cài đặt riêng trong Trang cá nhân (chỉ chủ tài khoản chỉnh được nền Trắng / Đen) */}
+          <button
+            type="button"
+            className={`btn-ghost hero-edit-btn ${showSettings ? "active" : ""}`}
+            onClick={handleToggleSettings}
+          >
+            ⚙️ Cài đặt
+          </button>
         </div>
 
         <div className="hero-avatar-wrap">
@@ -202,6 +222,57 @@ function YopeProfileSpace({
           </div>
         </div>
 
+        {/* Bảng Cài đặt cá nhân: Chuyển nền Trắng / Đen & Đặt lại dữ liệu */}
+        {showSettings && (
+          <div className="profile-settings-panel">
+            <div className="settings-head">
+              <strong>⚙️ Cài đặt cá nhân</strong>
+              <span>Chỉ chủ tài khoản có thể tuỳ chỉnh giao diện</span>
+            </div>
+
+            <div className="theme-choice-grid">
+              <button
+                type="button"
+                className={`theme-choice-btn ${
+                  theme === "light" ? "selected" : ""
+                }`}
+                onClick={() => onChangeTheme("light")}
+              >
+                <span className="theme-swatch light" />
+                <div>
+                  <strong>☀️ Nền trắng</strong>
+                  <small>Giao diện sáng chuẩn Instagram</small>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                className={`theme-choice-btn ${
+                  theme === "dark" ? "selected" : ""
+                }`}
+                onClick={() => onChangeTheme("dark")}
+              >
+                <span className="theme-swatch dark" />
+                <div>
+                  <strong>🌙 Nền đen</strong>
+                  <small>Giao diện tối dịu mắt ban đêm</small>
+                </div>
+              </button>
+            </div>
+
+            <div className="settings-footer-row">
+              <button
+                type="button"
+                className="reset-btn"
+                onClick={onResetData}
+              >
+                ↺ Khôi phục dữ liệu mẫu ban đầu
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Form chỉnh sửa hồ sơ */}
         {isEditing && (
           <form className="yope-edit-form" onSubmit={handleSaveProfile}>
             <div className="edit-field">
@@ -315,7 +386,7 @@ function YopeProfileSpace({
         </button>
       </div>
 
-      {/* 3A. TƯỜNG KỶ NIỆM "MY WALL" (tông pastel nhạt cố định hài hòa với background) */}
+      {/* 3A. TƯỜNG KỶ NIỆM "MY WALL" */}
       {profileTab === "wall" ? (
         <div className="my-wall-section">
           <div className="wall-top-strip">
@@ -421,7 +492,6 @@ function YopeProfileSpace({
           </div>
         </div>
       ) : (
-        /* 3B. DANH SÁCH BÀI VIẾT ĐÃ LƯU */
         <div className="panel-card saved-posts-box">
           <h3 className="sub-heading">🔖 Bộ sưu tập bài viết đã lưu</h3>
           {savedPosts.length === 0 ? (

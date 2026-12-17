@@ -9,6 +9,12 @@ import wall1Img from "../assets/images/wall1.jpg";
 import wall2Img from "../assets/images/wall2.jpg";
 import wall3Img from "../assets/images/wall3.jpg";
 import wall4Img from "../assets/images/wall4.jpg";
+import reel1A from "../assets/images/reel1_a.jpg";
+import reel1B from "../assets/images/reel1_b.jpg";
+import reel2A from "../assets/images/reel2_a.jpg";
+import reel2B from "../assets/images/reel2_b.jpg";
+import reel3A from "../assets/images/reel3_a.jpg";
+import reel3B from "../assets/images/reel3_b.jpg";
 
 export const CLASS_FRIENDS = [
   {
@@ -341,12 +347,15 @@ export const INITIAL_REELS = [
     author: "Nguyễn Minh Anh",
     avatarText: "MA",
     avatarBg: "linear-gradient(135deg, #3b82f6, #8b5cf6)",
-    title: "Một buổi sáng chill code React + Vite cùng ly cà phê sữa ☕⚛️",
-    duration: "0:18",
-    music: "Lo-fi Coding Beats · Original",
-    likes: 24,
+    title: "Đêm mưa chill code React bên ly matcha nóng ấm ☕🌧️",
+    durationSec: 12,
+    effect: "rain",
+    music: "Rainy Night Lo-fi · AI Mix",
+    likes: 28,
     liked: false,
-    poster: post1Img,
+    poster: reel1A,
+    frameA: reel1A,
+    frameB: reel1B,
   },
   {
     id: "reel-2",
@@ -354,12 +363,15 @@ export const INITIAL_REELS = [
     author: "Phạm Thu Hà",
     avatarText: "TH",
     avatarBg: "linear-gradient(135deg, #ec4899, #8b5cf6)",
-    title: "Setup góc học tập pastel hồng tím cực có động lực học bài ✨🎀",
-    duration: "0:22",
-    music: "Dreamy Study Vibes",
-    likes: 39,
+    title: "Hoàng hôn chuyển tím trên sân thượng sau giờ học ✨🌆",
+    durationSec: 12,
+    effect: "sunset",
+    music: "Cotton Candy Twilight",
+    likes: 45,
     liked: false,
-    poster: post4Img,
+    poster: reel2A,
+    frameA: reel2A,
+    frameB: reel2B,
   },
   {
     id: "reel-3",
@@ -367,12 +379,15 @@ export const INITIAL_REELS = [
     author: "Võ Gia Huy",
     avatarText: "GH",
     avatarBg: "linear-gradient(135deg, #10b981, #0ea5e9)",
-    title: "Học nhóm ngoài sân trường nắng đẹp làm đồ án MINI SOCIAL 🚀",
-    duration: "0:15",
-    music: "Campus Sunset Chill",
-    likes: 18,
+    title: "Study Vlog cùng trà sữa trân châu đường đen cực cháy 🧋💻",
+    durationSec: 12,
+    effect: "sparkle",
+    music: "Sunny Study Vlog Beats",
+    likes: 31,
     liked: false,
-    poster: post5Img,
+    poster: reel3A,
+    frameA: reel3A,
+    frameB: reel3B,
   },
 ];
 

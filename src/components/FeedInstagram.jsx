@@ -16,19 +16,41 @@ function readFileAsBase64(file, callback) {
   reader.readAsDataURL(file);
 }
 
-// Component PostCard (đầy đủ tương tác: 5 cảm xúc, bình luận cây Facebook, lưu bài, sao chép, nhắn tin, xóa riêng)
+// Icon máy bay giấy chuẩn Instagram
+function PaperPlaneIcon() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="17"
+      height="17"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <line x1="22" y1="2" x2="11" y2="13" />
+      <polygon points="22 2 15 22 11 13 2 9 22 2" />
+    </svg>
+  );
+}
+
+// Component PostCard (không hiện nút Nhắn tin trên bài; nút Chia sẻ máy bay giấy + Xóa nằm chung tầng góc trái dưới)
 function PostCard({
   post,
+  friends,
   onLike,
   onToggleSave,
   onAddComment,
   onAddReply,
   onDeletePost,
-  onOpenChat,
+  onSharePostToFriend,
 }) {
   const [heartAnim, setHeartAnim] = useState(false);
   const [pickerOpen, setPickerOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [sentFriends, setSentFriends] = useState({});
   const [commentText, setCommentText] = useState("");
   const [replyingCommentId, setReplyingCommentId] = useState(null);
   const [replyText, setReplyText] = useState("");
@@ -55,13 +77,9 @@ function PostCard({
     setPickerOpen(false);
   }
 
-  function handleCopy() {
-    const copyText = `${post.author}: ${post.content}`;
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(copyText).catch(() => {});
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1500);
+  function handleShareTo(friendId) {
+    onSharePostToFriend(post, friendId);
+    setSentFriends((prev) => ({ ...prev, [friendId]: true }));
   }
 
   function handleCommentSubmit(e) {
@@ -81,7 +99,7 @@ function PostCard({
 
   return (
     <article className="panel-card ig-post-card">
-      {/* Đầu bài viết: Tác giả + nút Nhắn tin + nút Xóa riêng từng bản tin */}
+      {/* Đầu bài viết: Chỉ hiển thị tác giả & thời gian chuẩn Instagram */}
       <div className="ig-post-header">
         <div className="ig-author">
           {post.avatarImage ? (
@@ -102,27 +120,6 @@ function PostCard({
             <strong>{post.author}</strong>
             <span className="ig-time">{post.time}</span>
           </div>
-        </div>
-
-        <div className="post-header-actions">
-          {post.authorId && (
-            <button
-              type="button"
-              className="btn-mini post-msg-btn"
-              onClick={() => onOpenChat(post.authorId)}
-              title={`Mở hộp chat với ${post.author}`}
-            >
-              💬 Nhắn tin
-            </button>
-          )}
-          <button
-            type="button"
-            className="btn-mini post-delete-btn"
-            onClick={() => onDeletePost(post.id)}
-            title="Xóa bản tin này"
-          >
-            🗑️ Xóa
-          </button>
         </div>
       </div>
 
@@ -158,9 +155,10 @@ function PostCard({
         <span className="comment-count">{totalComments} bình luận</span>
       </div>
 
-      {/* Thanh nút tương tác: 5 cảm xúc (chọn 1 lần rồi bấm tăng tiếp) + Lưu bài + Sao chép */}
+      {/* Hàng tương tác phía dưới: Góc trái chung tầng [Thích · Share máy bay giấy · Xóa], góc phải [Lưu] */}
       <div className="ig-actions-row">
         <div className="ig-left-actions">
+          {/* 1. Nút Thích (5 cảm xúc chọn 1 lần rồi bấm tăng tiếp) */}
           <div
             className={`fb-react-wrapper ${
               !currentReaction && pickerOpen ? "open" : ""
@@ -194,7 +192,7 @@ function PostCard({
                   ? {
                       color: currentReaction.color,
                       borderColor: `${currentReaction.color}55`,
-                      background: `${currentReaction.color}12`,
+                      background: `${currentReaction.color}16`,
                     }
                   : undefined
               }
@@ -208,23 +206,82 @@ function PostCard({
             </button>
           </div>
 
+          {/* 2. Nút Share hình máy bay giấy (mở bảng gửi bài viết cho bạn bè) */}
+          <div className="share-popover-wrap">
+            <button
+              type="button"
+              className={`action-btn share-plane-btn ${
+                shareOpen ? "active" : ""
+              }`}
+              onClick={() => setShareOpen((prev) => !prev)}
+              title="Chia sẻ bài viết cho bạn bè"
+            >
+              <PaperPlaneIcon />
+              <span>Chia sẻ</span>
+            </button>
+
+            {shareOpen && (
+              <div className="share-friends-popover">
+                <div className="share-popover-head">
+                  <strong>Chia sẻ đến bạn bè</strong>
+                  <button
+                    type="button"
+                    className="ig-dropdown-close"
+                    onClick={() => setShareOpen(false)}
+                  >
+                    ✕
+                  </button>
+                </div>
+                <div className="share-friends-list">
+                  {friends.map((friend) => {
+                    const isSent = Boolean(sentFriends[friend.id]);
+                    return (
+                      <div key={friend.id} className="share-friend-row">
+                        <div className="share-friend-info">
+                          <div
+                            className="avatar-circle avatar-sm"
+                            style={{ background: friend.avatarBg }}
+                          >
+                            {friend.avatarText}
+                          </div>
+                          <span>{friend.name}</span>
+                        </div>
+                        <button
+                          type="button"
+                          className={`btn-mini ${
+                            isSent ? "sent-badge-btn" : ""
+                          }`}
+                          onClick={() => handleShareTo(friend.id)}
+                        >
+                          {isSent ? "✓ Đã gửi" : "Gửi"}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* 3. Nút Xóa riêng từng bản tin (chung tầng phía dưới góc trái) */}
           <button
             type="button"
-            className={`action-btn ${post.saved ? "saved" : ""}`}
-            onClick={() => onToggleSave(post.id)}
-            title="Lưu bài viết vào Trang cá nhân"
+            className="action-btn post-delete-btn"
+            onClick={() => onDeletePost(post.id)}
+            title="Xóa bản tin này"
           >
-            {post.saved ? "🔖 Đã lưu" : "🔖 Lưu"}
+            🗑️ Xóa
           </button>
         </div>
 
+        {/* Góc phải: Lưu bài viết */}
         <button
           type="button"
-          className="btn-ghost"
-          onClick={handleCopy}
-          title="Sao chép nhanh nội dung bài viết"
+          className={`action-btn ${post.saved ? "saved" : ""}`}
+          onClick={() => onToggleSave(post.id)}
+          title="Lưu bài viết vào Trang cá nhân"
         >
-          {copied ? "✓ Đã sao chép" : "📋 Sao chép"}
+          {post.saved ? "🔖 Đã lưu" : "🔖 Lưu"}
         </button>
       </div>
 
@@ -324,15 +381,16 @@ function PostCard({
   );
 }
 
-// Component NewsFeedList (quản lý danh sách bài viết)
+// Component NewsFeedList
 function NewsFeedList({
   posts,
+  friends,
   onLike,
   onToggleSave,
   onAddComment,
   onAddReply,
   onDeletePost,
-  onOpenChat,
+  onSharePostToFriend,
 }) {
   useEffect(() => {
     console.log("NewsFeed: effect setup");
@@ -345,12 +403,13 @@ function NewsFeedList({
         <PostCard
           key={post.id}
           post={post}
+          friends={friends}
           onLike={onLike}
           onToggleSave={onToggleSave}
           onAddComment={onAddComment}
           onAddReply={onAddReply}
           onDeletePost={onDeletePost}
-          onOpenChat={onOpenChat}
+          onSharePostToFriend={onSharePostToFriend}
         />
       ))}
     </div>
@@ -359,6 +418,7 @@ function NewsFeedList({
 
 function FeedInstagram({
   posts,
+  friends,
   totalCount,
   activeFilterLabel,
   onClearFilter,
@@ -369,7 +429,7 @@ function FeedInstagram({
   onAddReply,
   onDeletePost,
   onRestorePosts,
-  onOpenChat,
+  onSharePostToFriend,
 }) {
   const [newContent, setNewContent] = useState("");
   const [newImage, setNewImage] = useState("");
@@ -391,11 +451,11 @@ function FeedInstagram({
 
   return (
     <section className="feed-container">
-      {/* 1. Thanh tiêu đề: Tổng số bài viết */}
+      {/* 1. Thanh tiêu đề */}
       <div className="panel-card feed-top-bar">
         <div>
           <h2 className="section-title">Bảng tin ({totalCount} bài viết)</h2>
-          <p className="section-sub">Châu Ngọc Minh Thư - 501250493</p>
+          <p className="section-sub">Châu Ngọc Minh Thư · 501250493</p>
         </div>
         {totalCount === 0 && (
           <button
@@ -408,7 +468,7 @@ function FeedInstagram({
         )}
       </div>
 
-      {/* 2. Form đăng bài viết mới (Controlled Form: onChange + onSubmit + chọn ảnh) */}
+      {/* 2. Form đăng bài viết mới */}
       <form className="panel-card create-post-form" onSubmit={handleCreatePost}>
         <textarea
           rows={2}
@@ -446,7 +506,7 @@ function FeedInstagram({
         </div>
       </form>
 
-      {/* Thanh báo trạng thái đang lọc (khi tìm kiếm / lọc theo bạn) */}
+      {/* Thanh báo trạng thái đang lọc */}
       {activeFilterLabel && (
         <div className="panel-card filter-banner">
           <span>{activeFilterLabel}</span>
@@ -456,16 +516,17 @@ function FeedInstagram({
         </div>
       )}
 
-      {/* 3. Danh sách bài viết (xóa từng bài riêng biệt) */}
+      {/* 3. Danh sách bài viết */}
       {posts.length > 0 ? (
         <NewsFeedList
           posts={posts}
+          friends={friends}
           onLike={onLike}
           onToggleSave={onToggleSave}
           onAddComment={onAddComment}
           onAddReply={onAddReply}
           onDeletePost={onDeletePost}
-          onOpenChat={onOpenChat}
+          onSharePostToFriend={onSharePostToFriend}
         />
       ) : (
         <div className="panel-card empty-box">
