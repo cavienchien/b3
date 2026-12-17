@@ -1,16 +1,19 @@
-// Cột tiện ích bên phải: Tìm kiếm & lọc bài viết + Danh sách thành viên lớp (bấm tên để lọc bài, bấm Nhắn để mở hộp chat Facebook)
+// Mục Tìm kiếm & Khám phá kiểu Instagram (kính lúp ở thanh đáy): tìm kiếm tức thì, lọc, danh sách lớp & lưới ảnh khám phá
 
 function ExplorePanel({
   friends,
   posts,
+  filteredPosts,
   searchQuery,
   onSearchChange,
   sortBy,
   onSortChange,
   selectedAuthorId,
   onSelectAuthor,
+  onClearFilter,
   activeChatFriendId,
   onOpenChat,
+  onViewPostInHome,
 }) {
   const totalLikes = posts.reduce((sum, p) => sum + p.likes, 0);
   const totalComments = posts.reduce(
@@ -23,14 +26,26 @@ function ExplorePanel({
     0
   );
 
+  const hasFilter = Boolean(
+    searchQuery.trim() || selectedAuthorId || sortBy !== "newest"
+  );
+
   return (
-    <aside className="explore-panel">
-      {/* 1. Tìm kiếm & Sắp xếp bài viết */}
+    <section className="explore-tab-section">
+      {/* 1. Ô tìm kiếm kiểu Instagram + Bộ lọc */}
       <div className="panel-card explore-card">
-        <h3 className="sub-heading">🔎 Tìm kiếm & Lọc bài</h3>
+        <div className="search-header-row">
+          <h2 className="section-title">🔍 Tìm kiếm & Khám phá</h2>
+          {hasFilter && (
+            <button type="button" className="btn-mini" onClick={onClearFilter}>
+              ✕ Xóa lọc
+            </button>
+          )}
+        </div>
+
         <input
           type="text"
-          placeholder="Tìm theo tên hoặc nội dung..."
+          placeholder="Tìm theo tên bạn bè hoặc nội dung bài viết..."
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
         />
@@ -48,19 +63,19 @@ function ExplorePanel({
             className={`sort-pill ${sortBy === "popular" ? "active" : ""}`}
             onClick={() => onSortChange("popular")}
           >
-            Nhiều thích
+            Nhiều thích nhất
           </button>
           <button
             type="button"
             className={`sort-pill ${sortBy === "photos" ? "active" : ""}`}
             onClick={() => onSortChange("photos")}
           >
-            Có ảnh
+            Chỉ bài có ảnh
           </button>
         </div>
       </div>
 
-      {/* 2. Thống kê thật từ State + Thành viên lớp (lọc bài & mở hộp chat Facebook) */}
+      {/* 2. Thống kê nhanh & Thành viên lớp học */}
       <div className="panel-card explore-card">
         <h3 className="sub-heading">👥 Thành viên lớp học</h3>
 
@@ -107,7 +122,9 @@ function ExplorePanel({
                   </div>
                   <div className="classmate-info">
                     <strong>{friend.name}</strong>
-                    <span>{isFiltered ? "Đang lọc bài viết" : friend.status}</span>
+                    <span>
+                      {isFiltered ? "Đang lọc bài viết" : friend.status}
+                    </span>
                   </div>
                 </div>
 
@@ -117,14 +134,54 @@ function ExplorePanel({
                   onClick={() => onOpenChat(friend.id)}
                   title={`Nhắn tin với ${friend.name}`}
                 >
-                  💬 Nhắn
+                  💬 Nhắn tin
                 </button>
               </div>
             );
           })}
         </div>
       </div>
-    </aside>
+
+      {/* 3. Lưới khám phá bài viết kiểu Instagram Explore */}
+      <div className="panel-card explore-card">
+        <div className="search-header-row">
+          <h3 className="sub-heading">
+            ✨ Kết quả khám phá ({filteredPosts.length} bài viết)
+          </h3>
+        </div>
+
+        {filteredPosts.length === 0 ? (
+          <p className="empty-saved-text">
+            Không tìm thấy bài viết nào khớp với từ khóa của bạn.
+          </p>
+        ) : (
+          <div className="ig-explore-grid">
+            {filteredPosts.map((post) => (
+              <button
+                key={post.id}
+                type="button"
+                className="ig-explore-tile"
+                onClick={() => onViewPostInHome(post.authorId || "")}
+                title={`${post.author}: ${post.content}`}
+              >
+                {post.image ? (
+                  <img src={post.image} alt={post.content} />
+                ) : (
+                  <div className="ig-explore-text-tile">
+                    <strong>{post.author}</strong>
+                    <p>{post.content}</p>
+                  </div>
+                )}
+                <div className="ig-explore-tile-overlay">
+                  <span>❤️ {post.likes}</span>
+                  <span>💬 {post.comments.length}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 

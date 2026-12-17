@@ -1,16 +1,21 @@
 import { useEffect, useState } from "react";
 import "./App.css";
 import webBgImg from "./assets/images/web-bg.jpg";
-import SidebarNav from "./components/SidebarNav";
+import TopBar from "./components/TopBar";
+import BottomNav from "./components/BottomNav";
 import FeedInstagram from "./components/FeedInstagram";
-import YopeProfileSpace from "./components/YopeProfileSpace";
 import ExplorePanel from "./components/ExplorePanel";
+import ReelsTab from "./components/ReelsTab";
+import ActivityTab from "./components/ActivityTab";
+import YopeProfileSpace from "./components/YopeProfileSpace";
 import MessengerChatPopup from "./components/MessengerChatPopup";
 import {
   CLASS_FRIENDS,
+  INITIAL_ACTIVITIES,
   INITIAL_CONVERSATIONS,
   INITIAL_POSTS,
   INITIAL_PROFILE,
+  INITIAL_REELS,
 } from "./data/mockSocialData";
 
 const REACTION_EMOJI_MAP = {
@@ -22,9 +27,11 @@ const REACTION_EMOJI_MAP = {
 };
 
 const STORAGE_KEYS = {
-  POSTS: "mxh_posts_v5",
-  PROFILE: "mxh_profile_v5",
-  CHATS: "mxh_chats_v5",
+  POSTS: "mini_social_posts_v1",
+  PROFILE: "mini_social_profile_v1",
+  CHATS: "mini_social_chats_v1",
+  REELS: "mini_social_reels_v1",
+  ACTIVITIES: "mini_social_activities_v1",
 };
 
 function loadFromStorage(key, fallbackValue) {
@@ -54,18 +61,19 @@ function getCurrentTime() {
 }
 
 function App() {
-  const [activeTab, setActiveTab] = useState("feed");
+  // 5 tab điều hướng ở đáy giống Instagram: "home" | "search" | "reels" | "activity" | "profile"
+  const [activeTab, setActiveTab] = useState("home");
 
-  // Tìm kiếm & lọc bài viết ở cột Khám phá
+  // Tìm kiếm & lọc bài viết
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState("newest"); // "newest" | "popular" | "photos"
+  const [sortBy, setSortBy] = useState("newest");
   const [selectedAuthorId, setSelectedAuthorId] = useState("");
 
-  // Hộp chat nổi kiểu Facebook Messenger (mặc định null -> ẩn hoàn toàn)
+  // Hộp chat nổi kiểu Facebook Messenger (ẩn mặc định, bấm Nhắn tin mới hiện)
   const [chatFriendId, setChatFriendId] = useState(null);
   const [chatMinimized, setChatMinimized] = useState(false);
 
-  // Dữ liệu chính lưu tự động vào localStorage
+  // Dữ liệu lưu tự động vào localStorage
   const [posts, setPosts] = useState(() =>
     loadFromStorage(STORAGE_KEYS.POSTS, INITIAL_POSTS)
   );
@@ -75,8 +83,14 @@ function App() {
   const [conversations, setConversations] = useState(() =>
     loadFromStorage(STORAGE_KEYS.CHATS, INITIAL_CONVERSATIONS)
   );
+  const [reels, setReels] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.REELS, INITIAL_REELS)
+  );
+  const [activities, setActivities] = useState(() =>
+    loadFromStorage(STORAGE_KEYS.ACTIVITIES, INITIAL_ACTIVITIES)
+  );
 
-  // Đồng bộ đường dẫn ảnh AI gốc từ Vite (tránh lỗi vỡ ảnh khi đổi đường dẫn /b3/), giữ nguyên ảnh người dùng upload (data:)
+  // Đồng bộ đường dẫn ảnh AI gốc từ Vite (tránh lỗi vỡ ảnh khi đổi base /b3/), giữ nguyên ảnh người dùng upload (data:)
   useEffect(() => {
     setPosts((prev) => {
       let changed = false;
@@ -88,6 +102,19 @@ function App() {
           return { ...post, image: sample.image };
         }
         return post;
+      });
+      return changed ? updated : prev;
+    });
+
+    setReels((prev) => {
+      let changed = false;
+      const updated = prev.map((reel) => {
+        const sample = INITIAL_REELS.find((r) => r.id === reel.id);
+        if (sample && reel.poster !== sample.poster) {
+          changed = true;
+          return { ...reel, poster: sample.poster };
+        }
+        return reel;
       });
       return changed ? updated : prev;
     });
@@ -138,12 +165,35 @@ function App() {
     saveToStorage(STORAGE_KEYS.CHATS, conversations);
   }, [conversations]);
 
-  // Đồng bộ tiêu đề tab trình duyệt theo số lượng bài viết
   useEffect(() => {
-    document.title = `MXH - ${posts.length} bài viết`;
+    saveToStorage(STORAGE_KEYS.REELS, reels);
+  }, [reels]);
+
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.ACTIVITIES, activities);
+  }, [activities]);
+
+  // Đồng bộ tiêu đề tab trình duyệt
+  useEffect(() => {
+    document.title = `MINI SOCIAL - ${posts.length} bài viết`;
   }, [posts.length]);
 
-  // Đăng bài viết mới (Controlled Form)
+  // Ghi nhận thông báo hoạt động mới vào tab Trái tim
+  function pushActivity(icon, message, friendId = "") {
+    const newItem = {
+      id: `act-${Date.now()}`,
+      actor: profile.name,
+      friendId,
+      icon,
+      avatarBg: profile.avatarBg,
+      message,
+      time: `Vừa xong · ${getCurrentTime()}`,
+      read: false,
+    };
+    setActivities((prev) => [newItem, ...prev].slice(0, 25));
+  }
+
+  // Đăng bài viết mới
   function handleAddPost(content, imageBase64) {
     const newPost = {
       id: Date.now(),
@@ -162,11 +212,14 @@ function App() {
       comments: [],
     };
     setPosts((prev) => [newPost, ...prev]);
+    pushActivity("📝", "đã đăng một bài viết mới lên Trang chủ.");
   }
 
-  // Thích / thả cảm xúc (chọn 1 lần, các lần bấm tiếp theo tăng lượt thích +1)
+  // Thích / thả cảm xúc (chọn 1 lần, các lần bấm tiếp tăng +1)
   function handleLike(id, reactionId = "love") {
     const emoji = REACTION_EMOJI_MAP[reactionId] || "❤️";
+    const target = posts.find((p) => p.id === id);
+
     setPosts((prev) =>
       prev.map((post) => {
         if (post.id !== id) return post;
@@ -184,19 +237,32 @@ function App() {
         };
       })
     );
+
+    if (target) {
+      pushActivity(
+        emoji,
+        `đã thả cảm xúc vào bài viết của ${target.author}.`,
+        target.authorId || ""
+      );
+    }
   }
 
-  // Lưu / bỏ lưu bài viết sang Trang cá nhân
+  // Lưu / bỏ lưu bài viết
   function handleToggleSavePost(postId) {
+    const target = posts.find((p) => p.id === postId);
     setPosts((prev) =>
       prev.map((post) =>
         post.id === postId ? { ...post, saved: !post.saved } : post
       )
     );
+    if (target && !target.saved) {
+      pushActivity("🔖", `đã lưu bài viết của ${target.author}.`);
+    }
   }
 
   // Thêm bình luận mới
   function handleAddComment(postId, text) {
+    const target = posts.find((p) => p.id === postId);
     setPosts((prev) =>
       prev.map((post) =>
         post.id === postId
@@ -216,6 +282,13 @@ function App() {
           : post
       )
     );
+    if (target) {
+      pushActivity(
+        "💬",
+        `đã bình luận vào bài viết của ${target.author}: "${text}"`,
+        target.authorId || ""
+      );
+    }
   }
 
   // Trả lời bình luận theo dạng cây Facebook
@@ -243,16 +316,45 @@ function App() {
         };
       })
     );
+    pushActivity("↩️", `đã trả lời một bình luận: "${text}"`);
   }
 
   // Xóa riêng từng bản tin
   function handleDeletePost(id) {
+    const target = posts.find((p) => p.id === id);
     setPosts((prev) => prev.filter((post) => post.id !== id));
+    if (target) {
+      pushActivity("🗑️", `đã xóa bài viết của ${target.author}.`);
+    }
   }
 
-  // Khôi phục 5 bài mẫu
+  // Khôi phục 5 bài viết mẫu
   function handleRestorePosts() {
     setPosts(INITIAL_POSTS);
+  }
+
+  // Thả tim video ngắn (Reels)
+  function handleLikeReel(reelId) {
+    const target = reels.find((r) => r.id === reelId);
+    setReels((prev) =>
+      prev.map((reel) =>
+        reel.id === reelId
+          ? { ...reel, liked: true, likes: reel.likes + 1 }
+          : reel
+      )
+    );
+    if (target) {
+      pushActivity(
+        "🎬",
+        `đã thả tim video ngắn của ${target.author}.`,
+        target.authorId || ""
+      );
+    }
+  }
+
+  // Đánh dấu tất cả thông báo đã đọc
+  function handleMarkAllRead() {
+    setActivities((prev) => prev.map((item) => ({ ...item, read: true })));
   }
 
   // Mở / đóng hộp chat nổi kiểu Facebook Messenger
@@ -291,16 +393,15 @@ function App() {
     }));
   }
 
-  // Lọc theo thành viên lớp
-  function handleSelectAuthor(authorId) {
-    setSelectedAuthorId(authorId);
-    setActiveTab("feed");
-  }
-
   function handleClearFilter() {
     setSearchQuery("");
     setSortBy("newest");
     setSelectedAuthorId("");
+  }
+
+  function handleViewPostInHome(authorId) {
+    setSelectedAuthorId(authorId);
+    setActiveTab("home");
   }
 
   // Khôi phục toàn bộ dữ liệu mẫu
@@ -308,15 +409,15 @@ function App() {
     if (!window.confirm("Bạn có muốn khôi phục lại toàn bộ dữ liệu mẫu không?")) {
       return;
     }
-    localStorage.removeItem(STORAGE_KEYS.POSTS);
-    localStorage.removeItem(STORAGE_KEYS.PROFILE);
-    localStorage.removeItem(STORAGE_KEYS.CHATS);
+    Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
     setPosts(INITIAL_POSTS);
     setProfile(INITIAL_PROFILE);
     setConversations(INITIAL_CONVERSATIONS);
+    setReels(INITIAL_REELS);
+    setActivities(INITIAL_ACTIVITIES);
     handleClearFilter();
     handleCloseChat();
-    setActiveTab("feed");
+    setActiveTab("home");
   }
 
   // Lọc & sắp xếp danh sách bài viết
@@ -345,41 +446,31 @@ function App() {
     filterParts.length > 0 ? `Đang lọc — ${filterParts.join(" · ")}` : "";
 
   const activeChatFriend = CLASS_FRIENDS.find((f) => f.id === chatFriendId);
+  const unreadCount = activities.filter((a) => !a.read).length;
 
   return (
     <>
-      {/* Hình nền cố định phía dưới */}
+      {/* Hình nền bầu trời pha lê cố định phía dưới (mượt trên Điện thoại, Điện thoại gập, iPad & Laptop) */}
       <div
         className="page-bg-fixed"
         style={{ backgroundImage: `url(${webBgImg})` }}
         aria-hidden="true"
       />
 
-      {/* Bố cục 3 cột cố định không bao giờ bị nhảy giao diện */}
-      <div className="app-layout">
-        {/* Cột 1: Thanh điều hướng */}
-        <SidebarNav
-          activeTab={activeTab}
-          onChangeTab={setActiveTab}
-          postCount={posts.length}
-          profile={profile}
+      {/* Khung ứng dụng MINI SOCIAL phong cách Instagram */}
+      <div className="ig-app-shell">
+        <TopBar
+          friends={CLASS_FRIENDS}
+          onOpenChat={handleOpenChat}
           onResetData={handleResetData}
+          onGoHome={() => {
+            handleClearFilter();
+            setActiveTab("home");
+          }}
         />
 
-        {/* Cột 2: Nội dung chính (Bảng tin hoặc Trang cá nhân) */}
-        <main
-          className={`center-column ${
-            activeTab === "explore" ? "hide-on-mobile" : ""
-          }`}
-        >
-          {activeTab === "profile" ? (
-            <YopeProfileSpace
-              profile={profile}
-              savedPosts={posts.filter((p) => p.saved)}
-              onUpdateProfile={setProfile}
-              onToggleSavePost={handleToggleSavePost}
-            />
-          ) : (
+        <main className="ig-main-container">
+          {activeTab === "home" && (
             <FeedInstagram
               posts={filteredPosts}
               totalCount={posts.length}
@@ -395,33 +486,57 @@ function App() {
               onOpenChat={handleOpenChat}
             />
           )}
+
+          {activeTab === "search" && (
+            <ExplorePanel
+              friends={CLASS_FRIENDS}
+              posts={posts}
+              filteredPosts={filteredPosts}
+              searchQuery={searchQuery}
+              onSearchChange={setSearchQuery}
+              sortBy={sortBy}
+              onSortChange={setSortBy}
+              selectedAuthorId={selectedAuthorId}
+              onSelectAuthor={setSelectedAuthorId}
+              onClearFilter={handleClearFilter}
+              activeChatFriendId={chatFriendId}
+              onOpenChat={handleOpenChat}
+              onViewPostInHome={handleViewPostInHome}
+            />
+          )}
+
+          {activeTab === "reels" && (
+            <ReelsTab
+              reels={reels}
+              onLikeReel={handleLikeReel}
+              onOpenChat={handleOpenChat}
+            />
+          )}
+
+          {activeTab === "activity" && (
+            <ActivityTab
+              activities={activities}
+              onMarkAllRead={handleMarkAllRead}
+              onOpenChat={handleOpenChat}
+            />
+          )}
+
+          {activeTab === "profile" && (
+            <YopeProfileSpace
+              profile={profile}
+              savedPosts={posts.filter((p) => p.saved)}
+              onUpdateProfile={setProfile}
+              onToggleSavePost={handleToggleSavePost}
+            />
+          )}
         </main>
 
-        {/* Cột 3: Tìm kiếm, Lọc & Thành viên lớp cố định bên phải */}
-        <div
-          className={`right-column ${
-            activeTab === "explore" ? "show-on-mobile" : ""
-          }`}
-        >
-          <ExplorePanel
-            friends={CLASS_FRIENDS}
-            posts={posts}
-            searchQuery={searchQuery}
-            onSearchChange={(val) => {
-              setSearchQuery(val);
-              if (activeTab === "profile") setActiveTab("feed");
-            }}
-            sortBy={sortBy}
-            onSortChange={(val) => {
-              setSortBy(val);
-              if (activeTab === "profile") setActiveTab("feed");
-            }}
-            selectedAuthorId={selectedAuthorId}
-            onSelectAuthor={handleSelectAuthor}
-            activeChatFriendId={chatFriendId}
-            onOpenChat={handleOpenChat}
-          />
-        </div>
+        {/* Thanh điều hướng cố định ở đáy màn hình với 5 icon chuẩn Instagram */}
+        <BottomNav
+          activeTab={activeTab}
+          onChangeTab={setActiveTab}
+          unreadCount={unreadCount}
+        />
       </div>
 
       {/* Hộp chat nổi ở góc dưới bên phải giống Facebook (chỉ hiện khi bấm Nhắn tin) */}
