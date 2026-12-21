@@ -2,22 +2,22 @@
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --bg-page: #fafafa;
-  --bg-card: #ffffff;
-  --bg-card-soft: #f1f5f9;
-  --bg-nav: rgba(255, 255, 255, 0.96);
+  --bg-page: #f7f4fb;
+  --bg-card: rgba(255, 255, 255, 0.86);
+  --bg-card-soft: rgba(243, 238, 250, 0.88);
+  --bg-nav: rgba(255, 255, 255, 0.84);
   --bg-bubble: #efefef;
-  --bg-wall: linear-gradient(155deg, #fdf2f8 0%, #f5f3ff 52%, #f0f9ff 100%);
+  --bg-wall: linear-gradient(155deg, rgba(253, 242, 248, 0.9) 0%, rgba(245, 243, 255, 0.9) 52%, rgba(240, 249, 255, 0.9) 100%);
   --wall-border: #e9d5ff;
   --wall-text: #3b2a54;
-  --border-color: #dbdbdb;
+  --border-color: rgba(214, 203, 232, 0.72);
   --text-main: #0f172a;
   --text-muted: #64748b;
   --primary: #0095f6;
   --primary-hover: #0074cc;
   --accent-pink: #ff2e93;
   --accent-neon: #06b6d4;
-  --shadow-card: 0 1px 4px rgba(15, 23, 42, 0.06);
+  --shadow-card: 0 4px 20px rgba(109, 76, 155, 0.06);
   --radius-lg: 16px;
   --radius-md: 12px;
   --radius-img: 14px;
@@ -25,22 +25,22 @@
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg-page: #000000;
-  --bg-card: #121212;
-  --bg-card-soft: #1f1f1f;
-  --bg-nav: rgba(12, 12, 12, 0.96);
-  --bg-bubble: #262626;
-  --bg-wall: linear-gradient(155deg, #27152f 0%, #1c1736 52%, #112233 100%);
+  --bg-page: #0b0b16;
+  --bg-card: rgba(18, 17, 28, 0.82);
+  --bg-card-soft: rgba(32, 30, 48, 0.86);
+  --bg-nav: rgba(14, 13, 24, 0.84);
+  --bg-bubble: #262635;
+  --bg-wall: linear-gradient(155deg, rgba(39, 21, 47, 0.9) 0%, rgba(28, 23, 54, 0.9) 52%, rgba(17, 34, 51, 0.9) 100%);
   --wall-border: #33294d;
   --wall-text: #f1f5f9;
-  --border-color: #262626;
+  --border-color: rgba(139, 122, 184, 0.24);
   --text-main: #f5f5f5;
   --text-muted: #a3a3a3;
   --primary: #3b82f6;
   --primary-hover: #2563eb;
   --accent-pink: #ff2e93;
   --accent-neon: #22d3ee;
-  --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.45);
+  --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.42);
   --radius-lg: 16px;
   --radius-md: 12px;
   --radius-img: 14px;

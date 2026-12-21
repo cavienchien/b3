@@ -2,10 +2,71 @@
    1. KHUNG ỨNG DỤNG MINI SOCIAL CHUẨN INSTAGRAM (NỀN TRẮNG / ĐEN)
    ========================================================= */
 .ig-app-shell {
+  position: relative;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
+  background: transparent;
+}
+
+/* Nền vườn hoa tím & ngôi nhà mờ dịu, chuyển mượt giữa Sáng (ban ngày) và Tối (ban đêm lên đèn) */
+.ambient-scene-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
   background: var(--bg-page);
+}
+
+.ambient-scene-layer {
+  position: absolute;
+  inset: -12px;
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+  transition: opacity 0.65s ease, filter 0.65s ease;
+  will-change: opacity;
+}
+
+.ambient-scene-layer.layer-day {
+  opacity: 0.72;
+  filter: blur(1.4px) saturate(0.92);
+}
+
+.ambient-scene-layer.layer-night {
+  opacity: 0;
+  filter: blur(1.2px) brightness(0.9) contrast(1.04);
+}
+
+[data-theme="dark"] .ambient-scene-layer.layer-day {
+  opacity: 0;
+}
+
+[data-theme="dark"] .ambient-scene-layer.layer-night {
+  opacity: 0.82;
+}
+
+/* Lớp sương mờ tập trung nhẹ ở giữa để nội dung luôn rõ ràng, giữ hai rìa hoa & ngôi nhà nhẹ nhàng */
+.ambient-scene-veil {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 54% 96% at 50% 45%,
+    rgba(250, 247, 255, 0.56) 0%,
+    rgba(249, 245, 255, 0.26) 66%,
+    rgba(244, 239, 255, 0.12) 100%
+  );
+  transition: background 0.65s ease;
+}
+
+[data-theme="dark"] .ambient-scene-veil {
+  background: radial-gradient(
+    ellipse 54% 96% at 50% 45%,
+    rgba(11, 11, 20, 0.58) 0%,
+    rgba(12, 11, 24, 0.28) 66%,
+    rgba(10, 10, 18, 0.14) 100%
+  );
 }
 
 .ig-top-bar {
@@ -99,6 +160,8 @@
 
 /* Nội dung chính co giãn thông minh không để khoảng trống thừa hai bên */
 .ig-main-container {
+  position: relative;
+  z-index: 1;
   width: 100%;
   max-width: 1080px;
   margin: 0 auto;
@@ -1313,6 +1376,8 @@
    ========================================================= */
 .panel-card {
   background: var(--bg-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   padding: 16px;

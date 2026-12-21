@@ -32,6 +32,8 @@ import {
   INITIAL_REELS,
   INITIAL_STORIES,
 } from "./data/duLieuMau";
+import bgGardenDay from "./assets/images/bg-garden-day.jpg";
+import bgGardenNight from "./assets/images/bg-garden-night.jpg";
 
 // [PHẦN 1] KHAI BÁO CẢM XÚC, KEY LOCALSTORAGE & HÀM HỖ TRỢ
 const REACTION_EMOJI_MAP = {
@@ -785,6 +787,19 @@ function App() {
   // [PHẦN 7] GIAO DIỆN CHÍNH MINI SOCIAL (TOPBAR + 5 TAB + TRANG CÀI ĐẶT + CÁC MODAL)
   return (
     <div className="ig-app-shell">
+      {/* Ảnh nền cố định phía sau (chuyển mượt giữa vườn hoa ban ngày & ngôi nhà lên đèn ban đêm) */}
+      <div className="ambient-scene-bg" aria-hidden="true">
+        <div
+          className="ambient-scene-layer layer-day"
+          style={{ backgroundImage: `url(${bgGardenDay})` }}
+        />
+        <div
+          className="ambient-scene-layer layer-night"
+          style={{ backgroundImage: `url(${bgGardenNight})` }}
+        />
+        <div className="ambient-scene-veil" />
+      </div>
+
       <ThanhTieuDe
         onOpenDirect={() => handleOpenDirect()}
         onGoHome={() => {
